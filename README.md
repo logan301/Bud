@@ -6,7 +6,7 @@ A self-hosted [Rust+](https://rust.facepunch.com/companion) companion bot. It ru
 team chat and your Discord, and gives you raid alarm pings, smart switch control, a live status panel, camera
 snapshots, timers and more.
 
-**Free version:** the basics, free forever. **Bud Premium:** everything, as a monthly subscription.
+**Free version:** the basics, free forever. **Bud Premium:** everything, for a one-time $5. No subscription.
 
 ### ⭐ [Get Bud Premium](https://bud-premium.logan-atkins19.workers.dev)
 
@@ -37,7 +37,7 @@ snapshots, timers and more.
 | **Bot down DMs** if it loses the server or crashes | | ✅ |
 | More than one paired server (`!servers`, `!server`) | | ✅ |
 
-Premium is a monthly subscription, paid with PayPal or a card on the [Bud website](https://bud-premium.logan-atkins19.workers.dev). Cancel any time.
+Premium is a one-time purchase of **$5**, paid with PayPal or a card on the [Bud website](https://bud-premium.logan-atkins19.workers.dev). Pay once, yours forever.
 
 ## Setup guide
 
@@ -84,7 +84,7 @@ By default Discord only gets replies to commands typed in Discord. With Premium,
 1. Type `/premium` in Discord (or `!premium` in team chat) and press **Get Premium**. The Bud website opens
    with your Steam account already filled in. (Or go to the [Bud website](https://bud-premium.logan-atkins19.workers.dev) and paste your Steam profile
    link: use the Steam account Bud logged in with.)
-2. Pay with PayPal or a card.
+2. Pay $5 once with PayPal or a card.
 3. That's it. Bud turns Premium on by itself within a minute and says "Bud Premium is on" in team chat and
    Discord. No key, no restart.
 
@@ -117,10 +117,7 @@ or Chromium, so on a server with no screen, log in on a desktop PC and copy `con
 
 - **How does Bud know I paid?** Premium is tied to the Steam account Bud logged in with. Bud asks the Bud
   website when it starts and every so often while it runs. Nothing to copy or type.
-- **How do I cancel?** In PayPal: Settings → Payments → Automatic payments → Bud → Cancel. Premium keeps
-  working until the end of the month you paid for.
-- **My payment failed.** Bud drops to the free version until PayPal collects the payment, then Premium comes
-  back by itself.
+- **Is it a subscription?** No. You pay $5 once and Premium is yours forever on that Steam account.
 - **New PC or reinstall?** Log in with the same Steam account and Premium is there.
 - **What if my internet or the Bud website is down?** Premium confirmed in the last 3 days keeps working.
 - **Entered the wrong Steam account?** [Open an issue](https://github.com/logan301/RustBot/issues) with your
@@ -225,6 +222,6 @@ decoder ported from [RustPlusApi](https://github.com/HandyS11/RustPlusApi) (MIT)
 
 ## License
 
-Bud is free to download and use, and Premium needs a paid subscription. You may not remove the Premium check
+Bud is free to download and use, and Premium is a one-time purchase. You may not remove the Premium check
 or share copies. See [LICENSE](LICENSE) for the full terms. Versions released before Bud Premium stay under the MIT
 license they were released with.

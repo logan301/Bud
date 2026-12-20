@@ -13,7 +13,7 @@ binding = "ASSETS"
 [vars]
 PAYPAL_API = "https://api-m.paypal.com"      # live PayPal (sandbox: https://api-m.sandbox.paypal.com)
 PAYPAL_CLIENT_ID = ""                        # from developer.paypal.com -> Apps & Credentials -> Live -> Bud
-PRICE = "3.99"                               # USD per month (changing it makes a new PayPal plan for new buyers)
+PRICE = "5.00"                               # USD, paid once (buyers who already paid keep Premium if this changes)
 
 [[kv_namespaces]]
 binding = "SUBS"

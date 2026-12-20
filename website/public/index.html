@@ -102,8 +102,8 @@ footer{padding:36px 0 48px;color:var(--muted);font-size:13px;border-top:1px soli
 
     <div class="card" id="checkout">
       <div id="buy">
-        <div class="price"><b>$<i id="price">3.99</i></b><span>/ month</span></div>
-        <div class="sub">Cancel any time in PayPal. Card or PayPal.</div>
+        <div class="price"><b>$<i id="price">5</i></b><span>one time</span></div>
+        <div class="sub">Pay once, yours forever. No subscription. Card or PayPal.</div>
 
         <div class="step">
           <h3><span class="num">1</span> Your Steam account</h3>
@@ -132,7 +132,7 @@ footer{padding:36px 0 48px;color:var(--muted);font-size:13px;border-top:1px soli
       <div class="done" id="done">
         <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#3BA55D" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6"/></svg>
         <h2>You're all set<span id="doneName"></span>!</h2>
-        <p>Bud turns Premium on by itself within a couple of minutes. If Bud isn't running, it's on the next time you start it.</p>
+        <p id="doneText">Bud turns Premium on by itself within a couple of minutes. If Bud isn't running, it's on the next time you start it.</p>
         <p class="fine">Haven't installed Bud yet? <a href="https://github.com/logan301/RustBot#setup-guide">Follow the setup guide</a>.</p>
       </div>
     </div>
@@ -159,8 +159,8 @@ footer{padding:36px 0 48px;color:var(--muted);font-size:13px;border-top:1px soli
     <div class="faq">
       <div><h3>How does Bud know I paid?</h3><p>When Bud starts (and every so often while it runs) it asks this site whether its Steam account has Premium. No key to copy, nothing to type.</p></div>
       <div><h3>Which Steam account do I enter?</h3><p>The one Bud logged in with. If you click <b>Get Premium</b> inside Bud, it's filled in for you.</p></div>
-      <div><h3>How do I cancel?</h3><p>In PayPal: Settings → Payments → Automatic payments → Bud → Cancel. Premium keeps working until the end of the month you paid for.</p></div>
-      <div><h3>What if a payment fails?</h3><p>Bud drops back to the free version until PayPal collects the payment, then Premium comes back by itself.</p></div>
+      <div><h3>Is it a subscription?</h3><p>No. You pay once and Premium is yours forever on that Steam account.</p></div>
+      <div><h3>New PC or reinstall?</h3><p>Log in to Bud with the same Steam account and Premium is there. Nothing to buy again.</p></div>
       <div><h3>Is my Steam account safe?</h3><p>We only use your public Steam ID. Bud never asks for your Steam password, and payments go through PayPal.</p></div>
       <div><h3>Entered the wrong Steam account?</h3><p><a href="https://github.com/logan301/RustBot/issues">Open an issue on GitHub</a> with your PayPal receipt and we'll move it.</p></div>
     </div>
@@ -214,7 +214,7 @@ async function findSteam(q, fromBud) {
 function loadPayPal() {
   if (!paypalLoaded) paypalLoaded = new Promise((ok, bad) => {
     const s = document.createElement("script");
-    s.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(cfg.clientId)}&vault=true&intent=subscription&currency=USD`;
+    s.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(cfg.clientId)}&intent=capture&currency=USD`;
     s.onload = ok; s.onerror = () => bad(new Error("PayPal didn't load. Turn off ad blockers for this page and reload."));
     document.head.appendChild(s);
   });
@@ -227,20 +227,34 @@ async function showPay() {
   show($("payLocked"), false); $("paypal").hidden = false; $("paypal").innerHTML = "";
   try {
     await loadPayPal();
+    let problem = "";
     paypal.Buttons({
-      style: { shape: "rect", color: "gold", layout: "vertical", label: "subscribe" },
-      createSubscription: (data, actions) => actions.subscription.create({
-        plan_id: cfg.planId, custom_id: steamId,
-        application_context: { brand_name: "Bud", shipping_preference: "NO_SHIPPING", user_action: "SUBSCRIBE_NOW" },
-      }),
-      onApprove: async (data) => {
-        try {
-          await fetch("/api/subscribed", { method: "POST", headers: { "content-type": "application/json" },
-            body: JSON.stringify({ subscriptionId: data.subscriptionID }) });
-        } catch (e) { /* PayPal also tells us by webhook */ }
-        show($("buy"), false); show($("done"), true);
+      style: { shape: "rect", color: "gold", layout: "vertical", label: "pay" },
+      createOrder: async () => {
+        err($("payErr")); problem = "";
+        const r = await fetch("/api/order", { method: "POST", headers: { "content-type": "application/json" },
+          body: JSON.stringify({ steam: steamId }) });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok || !d.id) { problem = d.error || "Checkout had a problem. Nothing was charged; please try again."; throw new Error(problem); }
+        return d.id;
       },
-      onError: () => err($("payErr"), "PayPal had a problem. Nothing was charged; please try again."),
+      onApprove: async (data) => {
+        $("paypal").hidden = true;
+        let d = {};
+        try {
+          const r = await fetch("/api/capture", { method: "POST", headers: { "content-type": "application/json" },
+            body: JSON.stringify({ orderId: data.orderID }) });
+          d = await r.json().catch(() => ({}));
+        } catch (e) { d = { ok: false, error: "Lost connection. If PayPal took the payment, Premium still turns on by itself." }; }
+        if (d.ok || d.status === "PENDING") {
+          if (d.status === "PENDING") $("doneText").textContent = "PayPal is still processing your payment. Bud turns Premium on by itself as soon as it goes through.";
+          show($("buy"), false); show($("done"), true);
+        } else {
+          $("paypal").hidden = false;
+          err($("payErr"), d.error || "PayPal didn't take the payment. Try again, or pick another card.");
+        }
+      },
+      onError: () => err($("payErr"), problem || "PayPal had a problem. Nothing was charged; please try again."),
     }).render("#paypal");
   } catch (e) { err($("payErr"), e.message); }
 }
@@ -259,7 +273,7 @@ $("statusBtn").onclick = async () => {
     const who = d.name || d.steamId;
     out.innerHTML = "";
     out.textContent = r.active
-      ? `✅ ${who} has Bud Premium` + (r.until ? ` (paid until ${new Date(r.until * 1000).toLocaleDateString()})` : "") + "."
+      ? `✅ ${who} has Bud Premium.`
       : `${who} doesn't have Bud Premium.`;
   } catch (e) { out.textContent = e.message; }
 };
@@ -267,7 +281,7 @@ $("statusBtn").onclick = async () => {
 (async () => {
   try {
     const r = await fetch("/api/config");
-    if (r.ok) { cfg = await r.json(); if (cfg.price) $("price").textContent = cfg.price; }
+    if (r.ok) { cfg = await r.json(); if (cfg.price) $("price").textContent = String(cfg.price).replace(/\.00$/, ""); }
   } catch (e) { cfg = null; }
   const pre = new URLSearchParams(location.search).get("steam");
   if (pre) { $("steamIn").value = pre; findSteam(pre, true); }

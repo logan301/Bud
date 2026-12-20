@@ -1,24 +1,24 @@
-// Bud Premium backend (Cloudflare Pages Functions).
+// Bud Premium backend (Cloudflare Worker).
 //
-//   GET  /api/config           -> PayPal client id + plan id for the checkout page (sets up PayPal the first time)
+//   GET  /api/config           -> PayPal client id + price for the checkout page (sets up the PayPal webhook the first time)
 //   GET  /api/steam?q=...      -> look up a Steam profile link / custom URL / SteamID64
-//   POST /api/subscribed       -> the checkout page reports a new PayPal subscription
-//   POST /api/paypal-webhook   -> PayPal reports subscription changes (cancelled, payment failed, renewed...)
-//   GET  /api/check?steam=...  -> Bud asks "has this Steam ID paid?"  ->  {active, until, status}
+//   POST /api/order            -> {steam}   -> creates a PayPal order for PRICE, tagged with that Steam ID -> {id}
+//   POST /api/capture          -> {orderId} -> takes the payment once the buyer approved it in PayPal
+//   POST /api/paypal-webhook   -> PayPal reports payment changes (completed, refunded, charged back...)
+//   GET  /api/check?steam=...  -> Bud asks "has this Steam ID paid?"  ->  {active, status, until}
 //
-// Nothing PayPal sends is trusted as-is: every change is re-read from PayPal's API with our own credentials.
-// Storage (KV "SUBS"):  steam:<id> -> {sub, status, until, email, updated}   setup -> {product, plan, webhook, price}
+// Premium is a one-time purchase that never runs out. Nothing PayPal sends is trusted as-is: every payment is
+// re-read from PayPal's API with our own credentials, and a new payment must be at least PRICE in US dollars.
+// Storage (KV "SUBS"):  steam:<id> -> {order, capture, status, amount, email, updated}   setup -> {webhook}
 
 const STEAM_RE = /^7656119\d{10}$/;
-const SUB_RE = /^I-[A-Z0-9]{6,30}$/;
-const RECHECK_SECONDS = 6 * 3600;          // re-read a subscription from PayPal at most this often per Steam ID
-const GRACE_SECONDS = 2 * 86400;           // a renewal can arrive a little after next_billing_time
-const ALIVE = new Set(["ACTIVE", "APPROVED"]);   // APPROVED = paid, PayPal is still switching it on
+const PAYPAL_ID_RE = /^[A-Z0-9]{8,32}$/;
+const PAID = new Set(["COMPLETED", "PARTIALLY_REFUNDED"]);   // PayPal capture statuses that count as paid
+const RECHECK_SECONDS = 7 * 86400;         // re-read a payment from PayPal weekly, in case a refund webhook was missed
+const RECHECK_PENDING = 3600;              // ...and hourly while PayPal is still processing it
 const WEBHOOK_EVENTS = [
-  "BILLING.SUBSCRIPTION.ACTIVATED", "BILLING.SUBSCRIPTION.UPDATED", "BILLING.SUBSCRIPTION.RE-ACTIVATED",
-  "BILLING.SUBSCRIPTION.CANCELLED", "BILLING.SUBSCRIPTION.SUSPENDED", "BILLING.SUBSCRIPTION.EXPIRED",
-  "BILLING.SUBSCRIPTION.PAYMENT.FAILED", "PAYMENT.SALE.COMPLETED", "PAYMENT.SALE.REFUNDED",
-  "PAYMENT.SALE.REVERSED",
+  "CHECKOUT.ORDER.APPROVED", "PAYMENT.CAPTURE.COMPLETED", "PAYMENT.CAPTURE.PENDING", "PAYMENT.CAPTURE.DENIED",
+  "PAYMENT.CAPTURE.REFUNDED", "PAYMENT.CAPTURE.REVERSED",
 ];
 
 const json = (data, status = 200, extra = {}) =>
@@ -34,12 +34,13 @@ export async function handle(request, env) {
     if (path === "/api/check" && request.method === "GET") return await check(url, env);
     if (path === "/api/steam" && request.method === "GET") return await steamLookup(url);
     if (path === "/api/config" && request.method === "GET") return await config(url, env);
-    if (path === "/api/subscribed" && request.method === "POST") return await subscribed(request, env);
+    if (path === "/api/order" && request.method === "POST") return await createOrder(request, env);
+    if (path === "/api/capture" && request.method === "POST") return await captureOrder(request, env);
     if (path === "/api/paypal-webhook" && request.method === "POST") return await webhook(request, env);
     return json({ error: "not found" }, 404);
   } catch (e) {
     console.log("api error", path, e && e.stack || e);
-    return json({ error: "Something went wrong on our side. Try again in a minute." }, 500);
+    return json({ error: "Something went wrong on our side. Nothing was charged. Try again in a minute." }, 500);
   }
 }
 
@@ -79,37 +80,15 @@ async function paypal(env, method, path, body) {
   return { ok: r.ok, status: r.status, data };
 }
 
-// Creates the PayPal product, the monthly plan and the webhook the first time (and a new plan if PRICE changes).
+const price = (env) => Number(env.PRICE || "5").toFixed(2);
+
+// True if `amount` (a PayPal {currency_code, value}) pays for Premium.
+const enough = (amount, env) =>
+  amount?.currency_code === "USD" && Number(amount?.value) + 0.001 >= Number(price(env));
+
+// Creates the PayPal webhook the first time (needs the site's public https address).
 async function ensureSetup(env, origin) {
   const setup = (await env.SUBS.get("setup", "json")) || {};
-  const price = env.PRICE || "3.99";
-  let changed = false;
-  if (!setup.product) {
-    const r = await paypal(env, "POST", "/v1/catalogs/products",
-      { name: "Bud Premium", type: "SERVICE", category: "SOFTWARE", description: "Unlocks every Bud feature" });
-    if (!r.ok) throw new Error(`PayPal product: ${r.status} ${JSON.stringify(r.data).slice(0, 300)}`);
-    setup.product = r.data.id;
-    changed = true;
-  }
-  if (!setup.plan || setup.price !== price) {
-    const r = await paypal(env, "POST", "/v1/billing/plans", {
-      product_id: setup.product,
-      name: `Bud Premium - monthly`,
-      description: `Bud Premium, $${price} per month`,
-      status: "ACTIVE",
-      billing_cycles: [{
-        frequency: { interval_unit: "MONTH", interval_count: 1 },
-        tenure_type: "REGULAR", sequence: 1, total_cycles: 0,
-        pricing_scheme: { fixed_price: { value: price, currency_code: "USD" } },
-      }],
-      payment_preferences: { auto_bill_outstanding: true, payment_failure_threshold: 1 },
-    });
-    if (!r.ok) throw new Error(`PayPal plan: ${r.status} ${JSON.stringify(r.data).slice(0, 300)}`);
-    if (setup.plan) setup.oldPlans = [...(setup.oldPlans || []), setup.plan];   // old buyers keep their price
-    setup.plan = r.data.id;
-    setup.price = price;
-    changed = true;
-  }
   if (!setup.webhook && origin.startsWith("https://")) {
     const r = await paypal(env, "POST", "/v1/notifications/webhooks", {
       url: `${origin}/api/paypal-webhook`,
@@ -118,76 +97,116 @@ async function ensureSetup(env, origin) {
     if (r.ok) setup.webhook = r.data.id;
     else if (JSON.stringify(r.data).includes("WEBHOOK_URL_ALREADY_EXISTS")) setup.webhook = "existing";
     else console.log("webhook setup failed", r.status, JSON.stringify(r.data).slice(0, 300));
-    changed = changed || !!setup.webhook;
+    if (setup.webhook) await env.SUBS.put("setup", JSON.stringify(setup));
   }
-  if (changed) await env.SUBS.put("setup", JSON.stringify(setup));
   return setup;
 }
 
 async function config(url, env) {
   if (!env.PAYPAL_CLIENT_ID || !env.PAYPAL_SECRET) return json({ error: "Checkout isn't open yet." }, 503);
-  const setup = await ensureSetup(env, url.origin);
-  return json({ clientId: env.PAYPAL_CLIENT_ID, planId: setup.plan, price: setup.price });
+  await ensureSetup(env, url.origin);
+  return json({ clientId: env.PAYPAL_CLIENT_ID, price: price(env) });
 }
 
-// ------------------------------------------------------------------ subscriptions
-function untilFrom(sub, old) {
-  // Paid up to the next billing date; keep the old date if PayPal drops it (e.g. after cancelling).
-  const next = Date.parse(sub?.billing_info?.next_billing_time || "") / 1000 || 0;
-  const last = Date.parse(sub?.billing_info?.last_payment?.time || "") / 1000 || 0;
-  const fromLast = last ? last + 31 * 86400 : 0;
-  return Math.max(next, fromLast, old?.until || 0);
+// ------------------------------------------------------------------ purchases
+function isActive(rec) {
+  return !!rec && PAID.has(rec.status);
 }
 
-// Read a subscription from PayPal and store it under its Steam ID. Returns the stored record or null.
-async function syncSubscription(env, subId) {
-  if (!SUB_RE.test(subId || "")) return null;
-  const setup = (await env.SUBS.get("setup", "json")) || {};
-  const r = await paypal(env, "GET", `/v1/billing/subscriptions/${subId}`);
-  if (!r.ok) return null;
-  const sub = r.data;
-  const steam = (sub.custom_id || "").trim();
-  if (!STEAM_RE.test(steam)) return null;
-  if (setup.plan && sub.plan_id !== setup.plan && !(setup.oldPlans || []).includes(sub.plan_id)) {
-    // a plan from before a price change still counts; anything else isn't ours
-    const plan = await paypal(env, "GET", `/v1/billing/plans/${sub.plan_id}`);
-    if (!plan.ok || plan.data.product_id !== setup.product) return null;
-  }
+// Store a PayPal capture (a taken payment) under its Steam ID. Returns the stored record or null if it isn't ours.
+async function saveCapture(env, capture, steam, orderId, email, touch = false) {
+  if (!capture?.id || !STEAM_RE.test(steam || "")) return null;
   const key = `steam:${steam}`;
   const old = await env.SUBS.get(key, "json");
-  // a newer, active subscription for the same Steam ID wins over an old cancelled one
-  if (old && old.sub !== sub.id && ALIVE.has(old.status) && !ALIVE.has(sub.status)) return old;
+  const known = !!old && old.capture === capture.id;
+  if (!known && !enough(capture.amount, env)) return null;          // not a Bud Premium payment
+  if (old && !known && isActive(old) && !PAID.has(capture.status)) return old;   // a paid purchase wins
   const rec = {
-    sub: sub.id,
-    status: sub.status,
-    until: sub.status === "SUSPENDED" ? 0 : untilFrom(sub, old && old.sub === sub.id ? old : null),
-    email: sub.subscriber?.email_address || old?.email || "",
+    order: orderId || (known && old.order) || "",
+    capture: capture.id,
+    status: capture.status,
+    amount: capture.amount?.value || (known && old.amount) || "",
+    email: email || (known && old.email) || "",
     updated: Math.floor(Date.now() / 1000),
   };
-  const same = old && old.sub === rec.sub && old.status === rec.status && old.until === rec.until;
-  if (!same) await env.SUBS.put(key, JSON.stringify(rec));   // KV has a daily write limit: only write changes
+  // KV has a daily write limit: only write changes (or the weekly "still paid" re-check)
+  if (touch || !known || old.status !== rec.status || (!old.order && rec.order)) await env.SUBS.put(key, JSON.stringify(rec));
   return rec;
 }
 
-function isActive(rec, now = Date.now() / 1000) {
-  if (!rec) return false;
-  if (ALIVE.has(rec.status)) return rec.until === 0 || rec.until + GRACE_SECONDS > now;
-  if (rec.status === "CANCELLED") return rec.until > now;     // cancelled: works until the paid month ends
-  return false;                                               // suspended (payment failed), expired, pending
+// Read an order from PayPal, take the payment if the buyer approved it, and store the result.
+async function syncOrder(env, orderId) {
+  if (!PAYPAL_ID_RE.test(orderId || "")) return null;
+  let r = await paypal(env, "GET", `/v2/checkout/orders/${orderId}`);
+  if (!r.ok) return null;
+  let order = r.data;
+  const unit = order.purchase_units?.[0] || {};
+  const steam = (unit.custom_id || "").trim();
+  if (!STEAM_RE.test(steam)) return null;
+  if (order.status === "APPROVED") {
+    if (!enough(unit.amount, env)) return null;                     // never take less than the price
+    const c = await paypal(env, "POST", `/v2/checkout/orders/${orderId}/capture`, {});
+    if (c.ok) order = c.data;
+    else {                                                          // already taken (webhook + page both tried) or declined
+      r = await paypal(env, "GET", `/v2/checkout/orders/${orderId}`);
+      if (!r.ok) return null;
+      order = r.data;
+    }
+  }
+  const capture = order.purchase_units?.[0]?.payments?.captures?.[0];
+  if (!capture) return null;
+  return saveCapture(env, capture, steam, order.id, order.payer?.email_address || "");
 }
 
-async function subscribed(request, env) {
+// Read a capture from PayPal (after a refund, chargeback, or for the weekly re-check) and store it.
+async function syncCapture(env, captureId, touch = false) {
+  if (!PAYPAL_ID_RE.test(captureId || "")) return null;
+  const r = await paypal(env, "GET", `/v2/payments/captures/${captureId}`);
+  if (!r.ok) return null;
+  const cap = r.data;
+  const orderId = cap.supplementary_data?.related_ids?.order_id || "";
+  return saveCapture(env, cap, (cap.custom_id || "").trim(), orderId, "", touch);
+}
+
+async function createOrder(request, env) {
+  if (!env.PAYPAL_CLIENT_ID || !env.PAYPAL_SECRET) return json({ error: "Checkout isn't open yet." }, 503);
   const body = await request.json().catch(() => ({}));
-  const rec = await syncSubscription(env, String(body.subscriptionId || ""));
-  if (!rec) return json({ ok: false, error: "We couldn't find that PayPal subscription. If you were charged, contact us." }, 400);
+  const steam = String(body.steam || "").trim();
+  if (!STEAM_RE.test(steam)) return json({ error: "Find your Steam account first." }, 400);
+  if (isActive(await env.SUBS.get(`steam:${steam}`, "json")))
+    return json({ error: "This Steam account already has Bud Premium, so there's nothing to pay." }, 409);
+  const r = await paypal(env, "POST", "/v2/checkout/orders", {
+    intent: "CAPTURE",
+    purchase_units: [{
+      reference_id: "bud-premium",
+      description: "Bud Premium (one-time purchase, yours forever)",
+      custom_id: steam,
+      amount: { currency_code: "USD", value: price(env) },
+    }],
+    application_context: { brand_name: "Bud", shipping_preference: "NO_SHIPPING", user_action: "PAY_NOW" },
+  });
+  if (!r.ok) throw new Error(`PayPal order: ${r.status} ${JSON.stringify(r.data).slice(0, 300)}`);
+  return json({ id: r.data.id });
+}
+
+async function captureOrder(request, env) {
+  const body = await request.json().catch(() => ({}));
+  const rec = await syncOrder(env, String(body.orderId || ""));
+  if (!rec) return json({ ok: false, error: "PayPal didn't take the payment. Try again, or pick another card." }, 400);
   return json({ ok: isActive(rec), status: rec.status });
 }
 
 async function webhook(request, env) {
   const event = await request.json().catch(() => null);
+  const type = event?.event_type || "";
   const res = event?.resource || {};
-  const subId = event?.event_type?.startsWith("BILLING.SUBSCRIPTION") ? res.id : res.billing_agreement_id;
-  if (subId) await syncSubscription(env, subId);
+  if (type.startsWith("CHECKOUT.ORDER")) await syncOrder(env, res.id);     // buyer approved but closed the page
+  else if (type.startsWith("PAYMENT.CAPTURE")) {
+    // refunds send the refund; its "up" link points at the payment it refunds
+    const up = (res.links || []).find((l) => l.rel === "up" && /\/captures\//.test(l.href || ""));
+    const id = up ? up.href.split("/captures/")[1].split(/[/?#]/)[0] : res.id;
+    await syncCapture(env, id);
+  }
   return json({ ok: true });                                  // always 200 so PayPal doesn't retry forever
 }
 
@@ -196,17 +215,11 @@ async function check(url, env) {
   if (!STEAM_RE.test(steam)) return json({ error: "steam must be a SteamID64" }, 400);
   let rec = await env.SUBS.get(`steam:${steam}`, "json");
   const now = Math.floor(Date.now() / 1000);
-  // re-read from PayPal now and then, in case a webhook was missed (at most every 6 hours per Steam ID)
-  if (rec && env.PAYPAL_SECRET && now - (rec.updated || 0) > RECHECK_SECONDS) {
-    const cache = caches.default;
-    const marker = new Request(`https://bud-cache/recheck/${steam}`);
-    if (!(await cache.match(marker))) {
-      await cache.put(marker, new Response("1", { headers: { "cache-control": `max-age=${RECHECK_SECONDS}` } }));
-      rec = (await syncSubscription(env, rec.sub)) || rec;
-    }
+  const every = rec?.status === "PENDING" ? RECHECK_PENDING : RECHECK_SECONDS;
+  if (rec?.capture && env.PAYPAL_SECRET && now - (rec.updated || 0) > every) {
+    rec = (await syncCapture(env, rec.capture, true)) || rec;
   }
-  const active = isActive(rec, now);
-  return json({ active, status: rec?.status || "NONE", until: active ? rec.until : 0 });
+  return json({ active: isActive(rec), status: rec?.status || "NONE", until: 0 });
 }
 
 // ------------------------------------------------------------------ Steam lookup (for the checkout page)

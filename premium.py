@@ -1,7 +1,7 @@
-"""Bud Premium: is this bot's Steam account subscribed?
+"""Bud Premium: has this bot's Steam account bought Premium?
 
-The free version has !help, !pop and !time. Everything else needs Bud Premium, bought on the Bud website with
-PayPal. The buyer enters their Steam ID at checkout, and Bud asks the website "does my Steam ID have Premium?"
+The free version has !help, !pop and !time. Everything else needs Bud Premium, a one-time purchase on the Bud
+website with PayPal. The buyer enters their Steam ID at checkout, and Bud asks the website "does my Steam ID have Premium?"
 when it starts, every 30 minutes while it's on the free version (every 30 seconds for a while after someone
 opens the buy link), and every 6 hours once it has Premium. If the website can't be reached, Premium that was
 confirmed in the last 3 days keeps working, so an outage doesn't switch off anyone's raid alarms.
@@ -25,6 +25,7 @@ from dataclasses import dataclass
 log = logging.getLogger("premium")
 
 SITE = "https://bud-premium.logan-atkins19.workers.dev"        # the Bud website (checkout + "has this Steam ID paid?")
+PRICE_TEXT = "$5 once"                         # shown in Discord / team chat; the website has the real price
 FREE_COMMANDS = {"help", "pop", "time", "premium", "update"}   # /update stays free so everyone gets fixes
 RECHECK_PREMIUM = 6 * 3600
 RECHECK_FREE = 30 * 60
@@ -88,11 +89,13 @@ def verify(sid: str, timeout: float = 15) -> Check:
     if body.get("active"):
         return Check(True, "Premium is active.", until=int(body.get("until") or 0))
     status = body.get("status")
-    if status == "SUSPENDED":
-        return Check(False, "The last PayPal payment didn't go through. Premium comes back by itself once "
-                            "PayPal collects it.")
-    if status in ("CANCELLED", "EXPIRED"):
-        return Check(False, "The Premium subscription has ended.")
+    if status == "PENDING":
+        return Check(False, "PayPal is still processing the payment. Premium turns on by itself once it goes "
+                            "through.")
+    if status == "REFUNDED":
+        return Check(False, "The Premium payment was refunded.")
+    if status in ("DECLINED", "FAILED"):
+        return Check(False, "The PayPal payment didn't go through. Nothing was charged; try buying again.")
     return Check(False, "This Steam account doesn't have Premium.")
 
 

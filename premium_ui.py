@@ -34,8 +34,9 @@ def premium_embed(bot: "Bot", note: str = "") -> discord.Embed:
                           description=f"**Free:** {_free_list(bot)}\n\n⭐ **Premium unlocks everything else:**\n"
                                       f"{P.FEATURES}")
         e.add_field(name="How to get it", inline=False, value=(
-            "Press **Get Premium**, pay with PayPal or a card, and that's it: Bud turns Premium on by itself "
-            "within a minute. Your Steam account is already filled in on the page. Monthly, cancel any time."))
+            f"Press **Get Premium**, pay {P.PRICE_TEXT} with PayPal or a card, and that's it: Bud turns Premium "
+            "on by itself within a minute. Your Steam account is already filled in on the page. One payment, "
+            "yours forever. No subscription."))
         if pm.last and not pm.last.ok and pm.last.reason and "doesn't have Premium" not in pm.last.reason:
             e.add_field(name="Last check", value=pm.last.reason[:1024], inline=False)
     e.add_field(name="Steam account", value=f"`{sid}`" if sid else "unknown (finish the Steam login)", inline=True)
@@ -48,7 +49,7 @@ def locked_embed(bot: "Bot", what: str) -> discord.Embed:
     return discord.Embed(
         title=f"⭐ {what} is a Premium feature", color=GOLD,
         description=f"The free version has {_free_list(bot)}.\n\n**Premium unlocks:** {P.FEATURES}\n\n"
-                    "Press **Get Premium**, pay, and Bud unlocks itself within a minute.")
+                    f"Press **Get Premium**, pay {P.PRICE_TEXT}, and Bud unlocks itself within a minute. No subscription.")
 
 
 def status_locked_embed(bot: "Bot") -> discord.Embed:

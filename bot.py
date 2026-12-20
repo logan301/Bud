@@ -66,8 +66,8 @@ COMMAND_HELP: dict[str, tuple[str, str]] = {
                "version buttons (only the bot's owner or a server admin can install). Your config, logins and "
                "downloads are kept; the bot restarts itself after installing."),
     "premium": ("premium", "Shows whether this bot has Bud Premium and how to get it. The free version has "
-                "help, pop and time; Premium unlocks everything else. Buy it on the Bud website with PayPal and "
-                "Bud turns it on by itself (it knows your Steam account)."),
+                "help, pop and time; Premium unlocks everything else. Buy it once on the Bud website with PayPal "
+                "($5, no subscription) and Bud turns it on by itself (it knows your Steam account)."),
     "status": ("/status [remove]", "Discord slash command. Posts and pins a live status message (players, "
                "day/night, wipe, who's online and where, recent events) that updates itself every minute, with "
                "buttons for Switches, Cameras, Alarms, Timers, Team and Settings (menus only you can see). "
@@ -883,7 +883,7 @@ class Bot:
                 return ["Bud Premium is active - everything is unlocked."]
             self.premium.watch()
             return [f"This bot is on the free version ({p}help {p}pop {p}time). {P.buy_text(self.cfg)} - pay "
-                    "with PayPal and Premium turns on by itself within a minute."]
+                    f"{P.PRICE_TEXT} with PayPal and Premium turns on by itself within a minute."]
         if cmd in PREMIUM_COMMANDS and not self.is_premium:
             return [self.locked_text(f"{p}{cmd}")]
         if cmd == "timer":
