@@ -8,15 +8,14 @@ released under the MIT License and stay under it.
 1. What you may do
    - Download, install and run Bud on your own computer, for you and your Rust team.
    - Use the free features without paying.
-   - Use the Premium features while you have an active Bud Premium key bought from the official store
-     linked in README.md.
+   - Use the Premium features while you have an active Bud Premium subscription bought on the official
+     Bud website linked in README.md.
    - Read the source code and change it for your own private use, as long as you follow section 2.
    - Fork this repository on GitHub to suggest changes through pull requests.
 
 2. What you may not do
-   - Remove, disable, change or get around the Premium key check, or use Premium features without an active
-     key.
-   - Share, publish, sell or give away your key, or any key that isn't yours.
+   - Remove, disable, change or get around the Premium check, or use Premium features without an active
+     subscription.
    - Share, publish, sell or give away copies of Bud (changed or not) outside a GitHub fork made to
      suggest changes.
    - Run Bud as a paid or hosted service for other people.
@@ -33,4 +32,4 @@ released under the MIT License and stay under it.
    IN BUD.
 
 5. Ending
-   If you break these terms, your permission to use Bud ends, and your Premium key may be turned off.
+   If you break these terms, your permission to use Bud ends, and your Premium subscription may be turned off.

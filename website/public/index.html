@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bud Premium: the Rust+ bot for your team</title>
+<meta name="description" content="Raid alarm pings, smart switches, cameras and a live Discord panel for your Rust team. Pay with PayPal and Bud unlocks itself.">
+<meta property="og:title" content="Bud Premium">
+<meta property="og:description" content="Raid alarm pings, smart switches, cameras and a live Discord panel for your Rust team.">
+<meta property="og:image" content="/cover.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23121212'/><text x='9' y='47' font-family='Arial Black,Arial' font-weight='900' font-size='40' fill='%23F3EDE6'>B</text><circle cx='49' cy='43' r='6' fill='%23CE422B'/></svg>">
+<style>
+:root{--bg:#121212;--panel:#1b1c1f;--line:#2b2d31;--text:#EDE6DD;--muted:#a49b92;--rust:#CE422B;--rust2:#e0583f;--ok:#3BA55D;--bad:#ED4245}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);line-height:1.5;
+  background:radial-gradient(900px 600px at 10% 0%,rgba(206,66,43,.20),transparent 60%),
+             linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px) 0 0/64px 64px,
+             linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px) 0 0/64px 64px,var(--bg);min-height:100vh}
+a{color:var(--rust2)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+header{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
+.logo{font-family:"Inter Display",Inter,sans-serif;font-weight:900;font-size:30px;letter-spacing:-.03em;color:#F3EDE6;text-decoration:none}
+.logo span{color:var(--rust)}
+header nav a{color:var(--muted);text-decoration:none;margin-left:22px;font-weight:500}
+header nav a:hover{color:var(--text)}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:start;padding:40px 0 64px}
+.kicker{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:#CE6A55}
+h1{font-family:"Inter Display",Inter,sans-serif;font-weight:900;font-size:76px;line-height:.98;letter-spacing:-.035em;margin:14px 0 18px;color:#F3EDE6}
+h1 em{font-style:normal;color:var(--rust)}
+.lead{font-size:20px;color:#cfc6bc;max-width:520px}
+.perks{list-style:none;margin:28px 0 0;display:grid;gap:12px}
+.perks li{display:flex;gap:12px;align-items:flex-start;font-size:17px}
+.perks svg{flex:none;margin-top:3px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.price{display:flex;align-items:baseline;gap:8px}
+.price b{font-family:"Inter Display",Inter,sans-serif;font-size:48px;font-weight:900;letter-spacing:-.03em}
+.price b i{font-style:normal}
+.price span{color:var(--muted)}
+.sub{color:var(--muted);font-size:14px;margin-top:2px}
+.step{margin-top:24px}
+.step h3{font-size:15px;font-weight:700;margin-bottom:8px;display:flex;gap:10px;align-items:center}
+.num{width:24px;height:24px;border-radius:50%;background:var(--rust);color:#fff;font-size:13px;display:inline-flex;align-items:center;justify-content:center}
+.row{display:flex;gap:8px}
+input{flex:1;background:#121316;border:1px solid var(--line);border-radius:10px;padding:13px 14px;color:var(--text);font-size:15px;outline:none;min-width:0}
+input:focus{border-color:var(--rust)}
+button{background:var(--rust);color:#fff;border:0;border-radius:10px;padding:0 18px;font-weight:700;font-size:15px;cursor:pointer}
+button:hover{background:var(--rust2)}
+button.ghost{background:transparent;color:var(--muted);padding:0;font-weight:500;text-decoration:underline}
+.hint{font-size:13px;color:var(--muted);margin-top:8px}
+.err{color:var(--bad);font-size:14px;margin-top:8px;display:none}
+.who{display:none;align-items:center;gap:12px;background:#121316;border:1px solid var(--line);border-radius:12px;padding:12px}
+.who img{width:44px;height:44px;border-radius:8px;background:#2b2d31}
+.who b{display:block}
+.who small{color:var(--muted);font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px}
+.who .ghost{margin-left:auto;height:auto}
+.badge{display:inline-block;font-size:12px;font-weight:700;color:#9fe3b4;background:rgba(59,165,93,.15);border-radius:6px;padding:2px 7px;margin-left:6px}
+#paypal{margin-top:6px;min-height:50px}
+.locked{border:1px dashed var(--line);border-radius:12px;padding:16px;color:var(--muted);font-size:14px;text-align:center}
+.done{display:none;text-align:center;padding:8px 0}
+.done h2{font-family:"Inter Display",Inter,sans-serif;font-size:30px;margin:10px 0 6px}
+.done p{color:#cfc6bc}
+.fine{font-size:12px;color:var(--muted);margin-top:16px}
+section{padding:56px 0;border-top:1px solid var(--line)}
+section h2.title{font-family:"Inter Display",Inter,sans-serif;font-size:36px;letter-spacing:-.02em;margin-bottom:24px}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+th,td{padding:13px 18px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}
+th{color:var(--muted);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+td.c,th.c{text-align:center;width:110px}
+tr:last-child td{border-bottom:0}
+.yes{color:var(--ok);font-weight:800}
+.faq{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.faq div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.faq h3{font-size:16px;margin-bottom:6px}
+.faq p{color:#cfc6bc;font-size:15px}
+.status{display:flex;gap:8px;max-width:560px}
+#statusOut{margin-top:12px;font-size:15px}
+footer{padding:36px 0 48px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
+@media (max-width:900px){.hero{grid-template-columns:1fr}h1{font-size:54px}.faq{grid-template-columns:1fr}}
+@media (max-width:600px){header nav a:not(:last-child){display:none}h1{font-size:46px}.card{padding:22px}td.c,th.c{width:70px}th,td{padding:11px 12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="logo" href="/">Bud<span>.</span></a>
+    <nav><a href="#compare">Free vs Premium</a><a href="#faq">FAQ</a><a href="https://github.com/logan301/RustBot#setup-guide">Setup guide</a></nav>
+  </header>
+
+  <div class="hero">
+    <div>
+      <div class="kicker">The Rust+ bot for your team</div>
+      <h1>Never miss a <em>raid</em> again.</h1>
+      <p class="lead">Bud runs on your PC and sits in your team chat and Discord. Premium unlocks everything, and it turns on by itself the moment you pay.</p>
+      <ul class="perks">
+        <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#CE422B" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l5 5L20 7"/></svg><span><b>Raid alarm pings</b> in Discord, with camera snapshots</span></li>
+        <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#CE422B" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l5 5L20 7"/></svg><span><b>Smart switches</b> from team chat or one tap in Discord</span></li>
+        <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#CE422B" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l5 5L20 7"/></svg><span><b>Live status panel</b>: pop, day/night, who's online</span></li>
+        <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#CE422B" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l5 5L20 7"/></svg><span><b>TC upkeep</b>, storage monitors, timers, team alerts and more</span></li>
+      </ul>
+    </div>
+
+    <div class="card" id="checkout">
+      <div id="buy">
+        <div class="price"><b>$<i id="price">3.99</i></b><span>/ month</span></div>
+        <div class="sub">Cancel any time in PayPal. Card or PayPal.</div>
+
+        <div class="step">
+          <h3><span class="num">1</span> Your Steam account</h3>
+          <div class="row" id="findRow">
+            <input id="steamIn" placeholder="Steam profile link or SteamID64" autocomplete="off" spellcheck="false">
+            <button id="findBtn" type="button">Find</button>
+          </div>
+          <div class="hint" id="steamHint">The Steam account Bud logged in with. Open your profile on Steam, copy the link and paste it here.</div>
+          <div class="err" id="steamErr"></div>
+          <div class="who" id="who">
+            <img id="whoImg" alt="">
+            <div><b id="whoName">Steam account</b><small id="whoId"></small></div>
+            <button class="ghost" id="changeBtn" type="button">Change</button>
+          </div>
+        </div>
+
+        <div class="step">
+          <h3><span class="num">2</span> Pay</h3>
+          <div class="locked" id="payLocked">Find your Steam account first.</div>
+          <div id="paypal" hidden></div>
+          <div class="err" id="payErr"></div>
+        </div>
+        <p class="fine">Premium goes to the Steam account above. Payments are handled by PayPal; we never see your card.</p>
+      </div>
+
+      <div class="done" id="done">
+        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#3BA55D" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6"/></svg>
+        <h2>You're all set<span id="doneName"></span>!</h2>
+        <p>Bud turns Premium on by itself within a couple of minutes. If Bud isn't running, it's on the next time you start it.</p>
+        <p class="fine">Haven't installed Bud yet? <a href="https://github.com/logan301/RustBot#setup-guide">Follow the setup guide</a>.</p>
+      </div>
+    </div>
+  </div>
+
+  <section id="compare">
+    <h2 class="title">Free vs Premium</h2>
+    <table>
+      <tr><th>Feature</th><th class="c">Free</th><th class="c">Premium</th></tr>
+      <tr><td><code>!pop</code>, <code>!time</code>, <code>!help</code></td><td class="c yes">✓</td><td class="c yes">✓</td></tr>
+      <tr><td>Updates and crash auto-restart</td><td class="c yes">✓</td><td class="c yes">✓</td></tr>
+      <tr><td>Raid alarm pings in Discord with up to 3 camera snapshots</td><td class="c"></td><td class="c yes">✓</td></tr>
+      <tr><td>Smart switches, alarms and storage monitors</td><td class="c"></td><td class="c yes">✓</td></tr>
+      <tr><td>Live Discord status panel with buttons</td><td class="c"></td><td class="c yes">✓</td></tr>
+      <tr><td><code>/camera</code> snapshots from CCTV, drones and turrets</td><td class="c"></td><td class="c yes">✓</td></tr>
+      <tr><td>TC upkeep, timers, map, AFK check</td><td class="c"></td><td class="c yes">✓</td></tr>
+      <tr><td>Team logins, logouts and deaths; night warning</td><td class="c"></td><td class="c yes">✓</td></tr>
+      <tr><td>Team chat ↔ Discord relay, bot-down DMs, multiple servers</td><td class="c"></td><td class="c yes">✓</td></tr>
+    </table>
+  </section>
+
+  <section id="faq">
+    <h2 class="title">Questions</h2>
+    <div class="faq">
+      <div><h3>How does Bud know I paid?</h3><p>When Bud starts (and every so often while it runs) it asks this site whether its Steam account has Premium. No key to copy, nothing to type.</p></div>
+      <div><h3>Which Steam account do I enter?</h3><p>The one Bud logged in with. If you click <b>Get Premium</b> inside Bud, it's filled in for you.</p></div>
+      <div><h3>How do I cancel?</h3><p>In PayPal: Settings → Payments → Automatic payments → Bud → Cancel. Premium keeps working until the end of the month you paid for.</p></div>
+      <div><h3>What if a payment fails?</h3><p>Bud drops back to the free version until PayPal collects the payment, then Premium comes back by itself.</p></div>
+      <div><h3>Is my Steam account safe?</h3><p>We only use your public Steam ID. Bud never asks for your Steam password, and payments go through PayPal.</p></div>
+      <div><h3>Entered the wrong Steam account?</h3><p><a href="https://github.com/logan301/RustBot/issues">Open an issue on GitHub</a> with your PayPal receipt and we'll move it.</p></div>
+    </div>
+    <div style="margin-top:36px">
+      <h3 style="margin-bottom:10px">Check if a Steam account has Premium</h3>
+      <div class="status"><input id="statusIn" placeholder="Steam profile link or SteamID64"><button id="statusBtn" type="button">Check</button></div>
+      <div id="statusOut"></div>
+    </div>
+  </section>
+
+  <footer>Bud is unofficial and not affiliated with or endorsed by Facepunch Studios. It only uses the official Rust+ companion API. Rust is a trademark of Facepunch Studios.</footer>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let steamId = "", cfg = null, paypalLoaded = null;
+
+function show(el, on = true, how = "block") { el.style.display = on ? how : "none"; }
+function err(el, msg) { el.textContent = msg || ""; show(el, !!msg); }
+
+async function lookup(q) {
+  const r = await fetch("/api/steam?q=" + encodeURIComponent(q.trim()));
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error || "Couldn't find that Steam account.");
+  return d;
+}
+
+async function findSteam(q, fromBud) {
+  err($("steamErr"));
+  if (!q.trim()) return err($("steamErr"), "Paste your Steam profile link first.");
+  $("findBtn").disabled = true;
+  try {
+    const d = await lookup(q);
+    steamId = d.steamId;
+    $("whoName").innerHTML = "";
+    $("whoName").textContent = d.name || "Steam account";
+    if (fromBud) $("whoName").insertAdjacentHTML("beforeend", '<span class="badge">filled in by Bud</span>');
+    $("whoId").textContent = d.steamId;
+    $("whoImg").src = d.avatar || "";
+    $("whoImg").style.display = d.avatar ? "block" : "none";
+    show($("findRow"), false); show($("steamHint"), false); show($("who"), true, "flex");
+    $("doneName").textContent = d.name ? ", " + d.name : "";
+    await showPay();
+  } catch (e) {
+    err($("steamErr"), e.message);
+  } finally {
+    $("findBtn").disabled = false;
+  }
+}
+
+function loadPayPal() {
+  if (!paypalLoaded) paypalLoaded = new Promise((ok, bad) => {
+    const s = document.createElement("script");
+    s.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(cfg.clientId)}&vault=true&intent=subscription&currency=USD`;
+    s.onload = ok; s.onerror = () => bad(new Error("PayPal didn't load. Turn off ad blockers for this page and reload."));
+    document.head.appendChild(s);
+  });
+  return paypalLoaded;
+}
+
+async function showPay() {
+  err($("payErr"));
+  if (!cfg) return err($("payErr"), "Checkout isn't open yet. Please try again later.");
+  show($("payLocked"), false); $("paypal").hidden = false; $("paypal").innerHTML = "";
+  try {
+    await loadPayPal();
+    paypal.Buttons({
+      style: { shape: "rect", color: "gold", layout: "vertical", label: "subscribe" },
+      createSubscription: (data, actions) => actions.subscription.create({
+        plan_id: cfg.planId, custom_id: steamId,
+        application_context: { brand_name: "Bud", shipping_preference: "NO_SHIPPING", user_action: "SUBSCRIBE_NOW" },
+      }),
+      onApprove: async (data) => {
+        try {
+          await fetch("/api/subscribed", { method: "POST", headers: { "content-type": "application/json" },
+            body: JSON.stringify({ subscriptionId: data.subscriptionID }) });
+        } catch (e) { /* PayPal also tells us by webhook */ }
+        show($("buy"), false); show($("done"), true);
+      },
+      onError: () => err($("payErr"), "PayPal had a problem. Nothing was charged; please try again."),
+    }).render("#paypal");
+  } catch (e) { err($("payErr"), e.message); }
+}
+
+$("findBtn").onclick = () => findSteam($("steamIn").value);
+$("steamIn").onkeydown = (e) => { if (e.key === "Enter") findSteam($("steamIn").value); };
+$("changeBtn").onclick = () => {
+  steamId = ""; show($("who"), false); show($("findRow"), true, "flex"); show($("steamHint"), true);
+  $("paypal").hidden = true; show($("payLocked"), true); $("steamIn").focus();
+};
+$("statusBtn").onclick = async () => {
+  const out = $("statusOut"); out.textContent = "Checking…";
+  try {
+    const d = await lookup($("statusIn").value);
+    const r = await (await fetch("/api/check?steam=" + d.steamId)).json();
+    const who = d.name || d.steamId;
+    out.innerHTML = "";
+    out.textContent = r.active
+      ? `✅ ${who} has Bud Premium` + (r.until ? ` (paid until ${new Date(r.until * 1000).toLocaleDateString()})` : "") + "."
+      : `${who} doesn't have Bud Premium.`;
+  } catch (e) { out.textContent = e.message; }
+};
+
+(async () => {
+  try {
+    const r = await fetch("/api/config");
+    if (r.ok) { cfg = await r.json(); if (cfg.price) $("price").textContent = cfg.price; }
+  } catch (e) { cfg = null; }
+  const pre = new URLSearchParams(location.search).get("steam");
+  if (pre) { $("steamIn").value = pre; findSteam(pre, true); }
+})();
+</script>
+</body>
+</html>

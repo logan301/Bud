@@ -28,9 +28,5 @@ echo === Discord (optional) ===
 set /p DISC="Set up the Discord bot now? (y/n): "
 if /i "%DISC%"=="y" ".venv\Scripts\python.exe" set_discord.py
 echo.
-echo === Bud Premium (optional) ===
-set /p PREM="Do you have a Bud Premium key to enter now? (y/n): "
-if /i "%PREM%"=="y" ".venv\Scripts\python.exe" set_premium.py
-echo.
 echo Done! Double-click "Start Bot.bat" to run the bot, then pair your server in Rust (ESC - Rust+ - Pair).
 pause

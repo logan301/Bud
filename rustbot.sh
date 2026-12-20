@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Bud for Linux: ./rustbot.sh install | start | stop | restart | status | log | login | discord | premium
+# Bud for Linux: ./rustbot.sh install | start | stop | restart | status | log | login | discord
 # Runs the bot in the background through watchdog.py (restarts it after a crash). Log: rustbot.log
 set -u
 cd "$(dirname "$(readlink -f "$0")")" || exit 1
@@ -51,9 +51,6 @@ do_install() {
     echo
     read -r -p "Set up the Discord bot now? (y/n): " a
     [ "$a" = "y" ] || [ "$a" = "Y" ] && "$PY" set_discord.py
-    echo
-    read -r -p "Do you have a Bud Premium key to enter now? (y/n): " a
-    [ "$a" = "y" ] || [ "$a" = "Y" ] && "$PY" set_premium.py
     echo
     green "Done! Start it with: ./rustbot.sh start   then pair your server in Rust (ESC - Rust+ - Pair)."
 }
@@ -107,13 +104,11 @@ case "${1:-}" in
         do_stop
         "$PY" setup_pairing.py && do_start || { [ $was = 1 ] && red "Login failed - bot left stopped."; } ;;
     discord) need_install; "$PY" set_discord.py ;;
-    premium) need_install; "$PY" set_premium.py ;;
     *)
-        echo "Usage: ./rustbot.sh install | start | stop | restart | status | log | login | discord | premium"
+        echo "Usage: ./rustbot.sh install | start | stop | restart | status | log | login | discord"
         echo "  install  set up Python packages, Steam login and (optionally) Discord"
         echo "  start    run the bot in the background (restarts itself after a crash)"
         echo "  log      follow the bot's log (Ctrl+C to stop watching)"
         echo "  login    Steam login again (needed every ~14 days)"
-        echo "  premium  enter your Bud Premium key (from your Gumroad receipt email)"
         exit 1 ;;
 esac

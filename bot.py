@@ -66,8 +66,8 @@ COMMAND_HELP: dict[str, tuple[str, str]] = {
                "version buttons (only the bot's owner or a server admin can install). Your config, logins and "
                "downloads are kept; the bot restarts itself after installing."),
     "premium": ("premium", "Shows whether this bot has Bud Premium and how to get it. The free version has "
-                "help, pop and time; Premium unlocks everything else. Enter a key with /premium in Discord or "
-                "Enter Premium Key.bat on the bot's PC."),
+                "help, pop and time; Premium unlocks everything else. Buy it on the Bud website with PayPal and "
+                "Bud turns it on by itself (it knows your Steam account)."),
     "status": ("/status [remove]", "Discord slash command. Posts and pins a live status message (players, "
                "day/night, wipe, who's online and where, recent events) that updates itself every minute, with "
                "buttons for Switches, Cameras, Alarms, Timers, Team and Settings (menus only you can see). "
@@ -224,7 +224,7 @@ class Bot:
 
     def locked_text(self, what: str) -> str:
         return f"{what} is a Bud Premium feature. Free: {self.cfg['prefix']}help {self.cfg['prefix']}pop " \
-               f"{self.cfg['prefix']}time. {P.buy_text()}."
+               f"{self.cfg['prefix']}time. {P.buy_text(self.cfg)}"
 
     async def on_premium_change(self, res: P.Check | None) -> None:
         """Premium was switched on or off while running: tell the team and refresh the status message."""
@@ -236,7 +236,7 @@ class Bot:
             why = f" {res.reason}" if res and not res.ok else ""
             await self.say(f"Bud Premium is off - back to the free version.{why}")
             await self.discord_send(f"Bud Premium is **off** - back to the free version.{why} "
-                                    "Use /premium to enter a key.", force=True)
+                                    "Use /premium to get it again.", force=True)
         self._status_locked = False
         await self.update_status()
 
@@ -249,7 +249,7 @@ class Bot:
         try:
             await self.discord_channel.send(
                 content="📢 **Bud now has a free version and a paid Premium version.** This bot is on the "
-                        "free version.", embed=premium_embed(self), view=buy_view())
+                        "free version.", embed=premium_embed(self), view=buy_view(self))
         except Exception as e:
             log.warning("couldn't post the premium notice: %s", e)
             return
@@ -557,7 +557,7 @@ class Bot:
             if not self._status_locked:
                 from premium_ui import buy_view, status_locked_embed
                 try:
-                    await msg.edit(content=None, embed=status_locked_embed(self), view=buy_view())
+                    await msg.edit(content=None, embed=status_locked_embed(self), view=buy_view(self))
                     self._status_locked = True
                 except Exception as e:
                     log.warning("status update failed: %s", e)
@@ -881,8 +881,9 @@ class Bot:
         if cmd == "premium":
             if self.is_premium:
                 return ["Bud Premium is active - everything is unlocked."]
-            return [f"This bot is on the free version ({p}help {p}pop {p}time). {P.buy_text()}. Then enter the "
-                    "key with /premium in Discord or Enter Premium Key.bat on the bot's PC."]
+            self.premium.watch()
+            return [f"This bot is on the free version ({p}help {p}pop {p}time). {P.buy_text(self.cfg)} - pay "
+                    "with PayPal and Premium turns on by itself within a minute."]
         if cmd in PREMIUM_COMMANDS and not self.is_premium:
             return [self.locked_text(f"{p}{cmd}")]
         if cmd == "timer":
@@ -1209,9 +1210,10 @@ class Bot:
                 note = f"Posted, but pinning failed: {e}"
             await interaction.followup.send(f"{note} It updates every minute.", ephemeral=True)
 
-        @tree.command(name="premium", description="Bud Premium: see what it unlocks, or enter your key")
+        @tree.command(name="premium", description="Bud Premium: see what it unlocks and get it")
         async def slash_premium(interaction: discord.Interaction):
             from premium_ui import PremiumView, premium_embed
+            self.premium.watch()
             await interaction.response.send_message(embed=premium_embed(self), view=PremiumView(self),
                                                     ephemeral=True)
 
@@ -1286,7 +1288,7 @@ class Bot:
         except Exception as e:
             log.warning("premium check failed: %s", e)
         log.info("Running the %s", "PREMIUM version" if self.is_premium else
-                 "FREE version (!help !pop !time) - see /premium or Enter Premium Key.bat")
+                 f"FREE version (!help !pop !time) - get Premium: {P.buy_url(self.cfg)}")
         self._premium_task = asyncio.create_task(self.premium.loop(self.on_premium_change))
         await self.start_discord()
         self._down_task = asyncio.create_task(self.down_alert_loop())

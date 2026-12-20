@@ -27,3 +27,7 @@ Start Bud.exe
 # paused base builder (kept only on the local basebuilder branch)
 basebuilder/
 watchdog.pid
+
+# --- website build output ---
+website/node_modules/
+website/.wrangler/

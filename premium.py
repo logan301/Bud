@@ -1,20 +1,21 @@
-"""Bud Premium: the license key check.
+"""Bud Premium: is this bot's Steam account subscribed?
 
-The free version has !help, !pop and !time. Everything else needs a Bud Premium key, bought on Gumroad.
-The key lives in premium.key next to this file (never uploaded to git). The bot checks it with Gumroad when it
-starts, whenever premium.key changes, and every 6 hours. If Gumroad can't be reached, a key that checked out
-in the last 3 days keeps working, so a Gumroad outage doesn't switch off anyone's raid alarms.
+The free version has !help, !pop and !time. Everything else needs Bud Premium, bought on the Bud website with
+PayPal. The buyer enters their Steam ID at checkout, and Bud asks the website "does my Steam ID have Premium?"
+when it starts, every 30 minutes while it's on the free version (every 30 seconds for a while after someone
+opens the buy link), and every 6 hours once it has Premium. If the website can't be reached, Premium that was
+confirmed in the last 3 days keeps working, so an outage doesn't switch off anyone's raid alarms.
 
-This file is covered by the Bud license (LICENSE): don't remove or get around the key check.
+This file is covered by the Bud license (LICENSE): don't remove or get around the Premium check.
 """
 from __future__ import annotations
 
 import asyncio
+import base64
 import hashlib
 import hmac
 import json
 import logging
-import os
 import time
 import urllib.error
 import urllib.parse
@@ -23,18 +24,12 @@ from dataclasses import dataclass
 
 log = logging.getLogger("premium")
 
-# ---- set these to your Gumroad product (Gumroad -> Products -> your product -> "License key" section) ----
-GUMROAD_PRODUCT_ID = "kX55xCvPSKePX21bmp3QFg=="    # Bud Premium (license keys must be on for it)
-BUY_URL = "https://loganverse13.gumroad.com/l/bud"
-# -----------------------------------------------------------------------------------------------------------
-
-VERIFY_URL = "https://api.gumroad.com/v2/licenses/verify"
-HERE = os.path.dirname(os.path.abspath(__file__))
-KEY_FILE = os.path.join(HERE, "premium.key")
+SITE = "https://bud-premium.pages.dev"        # the Bud website (checkout + "has this Steam ID paid?")
 FREE_COMMANDS = {"help", "pop", "time", "premium", "update"}   # /update stays free so everyone gets fixes
-MAX_INSTALLS = 5                 # one key works on this many installs (each new install counts as one)
-RECHECK_EVERY = 6 * 3600
-OFFLINE_GRACE = 3 * 86400        # a key that checked out keeps working this long if Gumroad is unreachable
+RECHECK_PREMIUM = 6 * 3600
+RECHECK_FREE = 30 * 60
+FAST_EVERY, FAST_FOR = 30, 30 * 60             # after someone opens the buy link: check every 30 s for 30 min
+OFFLINE_GRACE = 3 * 86400
 RETRY_OFFLINE = 300
 
 FEATURES = ("Smart switches, alarms and storage monitors · raid alarm pings with camera snapshots · "
@@ -46,94 +41,74 @@ FEATURES = ("Smart switches, alarms and storage monitors · raid alarm pings wit
 class Check:
     ok: bool
     reason: str                  # plain words for the user
-    definite: bool = True        # False = Gumroad couldn't be reached, so we don't know
-    email: str = ""
-    uses: int = 0
+    definite: bool = True        # False = the website couldn't be reached, so we don't know
+    until: int = 0
 
 
-def buy_text() -> str:
-    return f"Get it at {BUY_URL}" if BUY_URL else "It isn't on sale yet"
-
-
-def read_key() -> str:
+def steam_id(cfg: dict) -> str:
+    """The Steam account Bud runs on: from the paired server, else from the Steam login token."""
+    servers = cfg.get("servers") or {}
+    for s in [servers.get(cfg.get("active_server", "")) or {}, *servers.values()]:
+        sid = str(s.get("player_id") or "")
+        if sid.startswith("7656119") and len(sid) == 17:
+            return sid
     try:
-        with open(KEY_FILE, encoding="utf-8") as f:
-            return f.read().strip()
-    except OSError:
+        part = str(cfg.get("rustplus_auth_token") or "").split(".")[0]
+        data = json.loads(base64.urlsafe_b64decode(part + "=" * (-len(part) % 4)))
+        sid = str(data.get("steamId") or "")
+        return sid if sid.startswith("7656119") and len(sid) == 17 else ""
+    except Exception:
         return ""
 
 
-def write_key(key: str) -> None:
-    if key:
-        with open(KEY_FILE, "w", encoding="utf-8") as f:
-            f.write(key.strip() + "\n")
-    else:
-        try:
-            os.remove(KEY_FILE)
-        except OSError:
-            pass
+def buy_url(cfg: dict) -> str:
+    sid = steam_id(cfg)
+    return f"{SITE}/?steam={sid}" if sid else SITE
 
 
-def _key_id(key: str) -> str:
-    return hashlib.sha256(key.encode()).hexdigest()[:16]
+def buy_text(cfg: dict) -> str:
+    return f"Get it at {buy_url(cfg)}"
 
 
-def _sig(key: str, until: int) -> str:
-    return hmac.new(f"rustbot:{key}".encode(), f"{until}:{_key_id(key)}".encode(), hashlib.sha256).hexdigest()[:32]
-
-
-def verify(key: str, count_install: bool = False, timeout: float = 15) -> Check:
-    """Ask Gumroad whether `key` is a paid, active Bud Premium key. Blocking (run it in an executor)."""
-    key = key.strip()
-    if not GUMROAD_PRODUCT_ID:
-        return Check(False, "Bud Premium isn't on sale yet.")
-    if not key:
-        return Check(False, "No key entered.")
-    data = urllib.parse.urlencode({"product_id": GUMROAD_PRODUCT_ID, "license_key": key,
-                                   "increment_uses_count": "true" if count_install else "false"}).encode()
-    req = urllib.request.Request(VERIFY_URL, data=data, headers={"User-Agent": "Bud"})
+def verify(sid: str, timeout: float = 15) -> Check:
+    """Ask the Bud website whether Steam ID `sid` has Premium. Blocking (run it in an executor)."""
+    if not sid:
+        return Check(False, "Bud doesn't know its Steam account yet - finish the Steam login (install) first.")
+    req = urllib.request.Request(f"{SITE}/api/check?{urllib.parse.urlencode({'steam': sid})}",
+                                 headers={"User-Agent": "Bud"})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             body = json.loads(r.read().decode("utf-8", "replace"))
     except urllib.error.HTTPError as e:
         if e.code >= 500:
-            return Check(False, f"Gumroad is having problems (error {e.code}).", definite=False)
-        try:
-            body = json.loads(e.read().decode("utf-8", "replace"))
-        except Exception:
-            return Check(False, f"Gumroad answered with error {e.code}.", definite=False)
+            return Check(False, f"The Bud website is having problems (error {e.code}).", definite=False)
+        return Check(False, f"The Bud website answered with error {e.code}.", definite=False)
     except Exception as e:
-        return Check(False, f"Couldn't reach Gumroad ({e.__class__.__name__}).", definite=False)
-
-    if not body.get("success"):
-        return Check(False, "That key isn't a valid Bud Premium key. Copy it again from your Gumroad "
-                            "receipt email (or your Gumroad library).")
-    p = body.get("purchase") or {}
-    uses = int(body.get("uses") or 0)
-    email = p.get("email") or ""
-    if p.get("refunded") or p.get("chargebacked") or (p.get("disputed") and not p.get("dispute_won")):
-        return Check(False, "This key's purchase was refunded or disputed, so it no longer works.", email=email)
-    if p.get("subscription_ended_at"):
-        return Check(False, "This key's subscription has ended. Subscribe again on Gumroad to turn Premium "
-                            "back on.", email=email)
-    if p.get("subscription_failed_at"):
-        return Check(False, "The last payment for this key failed. Update your card on Gumroad (link in your "
-                            "receipt email) and Premium comes back on by itself.", email=email)
-    if count_install and uses > MAX_INSTALLS:
-        return Check(False, f"This key has already been used on {MAX_INSTALLS} installs, which is the limit. "
-                            "Contact the seller through Gumroad if that's wrong.", email=email, uses=uses)
-    return Check(True, "Premium is active.", email=email, uses=uses)
+        return Check(False, f"Couldn't reach the Bud website ({e.__class__.__name__}).", definite=False)
+    if body.get("active"):
+        return Check(True, "Premium is active.", until=int(body.get("until") or 0))
+    status = body.get("status")
+    if status == "SUSPENDED":
+        return Check(False, "The last PayPal payment didn't go through. Premium comes back by itself once "
+                            "PayPal collects it.")
+    if status in ("CANCELLED", "EXPIRED"):
+        return Check(False, "The Premium subscription has ended.")
+    return Check(False, "This Steam account doesn't have Premium.")
 
 
-def cached_active(cfg: dict, key: str | None = None) -> bool:
-    """True if `key` checked out recently enough (no network). Used at startup and by watchdog.py."""
-    key = read_key() if key is None else key
+def _sig(sid: str, until: int) -> str:
+    return hmac.new(f"bud:{sid}".encode(), f"{until}".encode(), hashlib.sha256).hexdigest()[:32]
+
+
+def cached_active(cfg: dict) -> bool:
+    """True if Premium was confirmed recently for this Steam account (no network). Used at startup and by watchdog.py."""
+    sid = steam_id(cfg)
     st = cfg.get("premium") or {}
     try:
         until = int(st.get("until", 0))
     except (TypeError, ValueError):
         return False
-    return bool(key) and until > time.time() and hmac.compare_digest(str(st.get("sig", "")), _sig(key, until))
+    return bool(sid) and until > time.time() and hmac.compare_digest(str(st.get("sig", "")), _sig(sid, until))
 
 
 class Premium:
@@ -142,68 +117,59 @@ class Premium:
     def __init__(self, cfg: dict, save) -> None:
         self.cfg = cfg
         self._save = save
-        self.key = read_key()
-        self.active = cached_active(cfg, self.key)
+        self.active = cached_active(cfg)
         self.last: Check | None = None
         self.checked_at = 0.0
-        self._mtime = self._key_mtime()
+        self.fast_until = 0.0
+        self._sid = steam_id(cfg)
         self._lock = asyncio.Lock()
-
-    @staticmethod
-    def _key_mtime() -> float:
-        try:
-            return os.path.getmtime(KEY_FILE)
-        except OSError:
-            return 0.0
 
     @property
     def state(self) -> dict:
         return self.cfg.setdefault("premium", {})
 
-    async def check(self, key: str | None = None) -> Check:
-        """Check `key` (default: the saved one) with Gumroad and update `active`. Saves a new key if it's valid."""
+    def watch(self) -> None:
+        """Someone is looking at the buy link: check often for a while so Premium turns on right after paying."""
+        if not self.active:
+            self.fast_until = time.time() + FAST_FOR
+
+    async def check(self) -> Check:
         async with self._lock:
-            new_key = key is not None
-            key = (key if new_key else read_key()).strip()
-            first = bool(key) and self.state.get("activated") != _key_id(key)
-            res = await asyncio.get_running_loop().run_in_executor(None, verify, key, first)
+            sid = steam_id(self.cfg)
+            self._sid = sid
+            res = await asyncio.get_running_loop().run_in_executor(None, verify, sid)
             self.last, self.checked_at = res, time.time()
             if res.ok:
-                if new_key:
-                    write_key(key)
-                    self._mtime = self._key_mtime()
-                self.key = key
                 until = int(time.time() + OFFLINE_GRACE)
-                self.state.update(activated=_key_id(key), until=until, sig=_sig(key, until), email=res.email)
+                self.state.update(until=until, sig=_sig(sid, until))
                 self.active = True
+                self.fast_until = 0.0
             elif res.definite:
-                if not new_key:          # the saved key stopped working; a wrong new key leaves things as they were
-                    self.state.update(until=0, sig="")
-                    self.active = False
-            elif not new_key:            # offline: a recent good check keeps working for a while
-                self.active = cached_active(self.cfg, key)
+                self.state.update(until=0, sig="")
+                self.active = False
+            else:                        # website unreachable: a recent confirmation keeps working for a while
+                self.active = cached_active(self.cfg)
             self._save(self.cfg)
-            log.info("Premium check: %s (%s)", "active" if self.active else "free version", res.reason)
+            log.info("Premium check for %s: %s (%s)", sid or "?", "active" if self.active else "free version",
+                     res.reason)
             return res
 
-    def remove(self) -> None:
-        write_key("")
-        self._mtime = 0.0
-        self.key = ""
-        self.active = False
-        self.state.update(until=0, sig="", email="")
-        self._save(self.cfg)
+    def _due(self) -> bool:
+        now = time.time()
+        since = now - self.checked_at
+        if steam_id(self.cfg) != self._sid:                      # Steam account changed (new login / pairing)
+            return True
+        if self.last is not None and not self.last.definite:
+            return since >= RETRY_OFFLINE
+        if not self.active and now < self.fast_until:
+            return since >= FAST_EVERY
+        return since >= (RECHECK_PREMIUM if self.active else RECHECK_FREE)
 
     async def loop(self, on_change) -> None:
-        """Recheck every few hours, right away when premium.key changes, and every 5 min while offline."""
         while True:
-            await asyncio.sleep(60)
+            await asyncio.sleep(10)
             try:
-                mtime = self._key_mtime()
-                due = time.time() - self.checked_at >= RECHECK_EVERY
-                offline = self.last is not None and not self.last.definite
-                if mtime != self._mtime or due or (offline and time.time() - self.checked_at >= RETRY_OFFLINE):
-                    self._mtime = mtime
+                if self._due():
                     before = self.active
                     res = await self.check()
                     if self.active != before:
