@@ -3,7 +3,7 @@
 # Secret (set in the Cloudflare dashboard, never in this file):  PAYPAL_SECRET
 name = "bud-premium"
 main = "src/worker.js"
-compatibility_date = "2026-12-01"
+compatibility_date = "2026-11-01"
 workers_dev = true
 
 [assets]
