@@ -1,4 +1,4 @@
-"""Update checker / installer for RustBot.
+"""Update checker / installer for Bud.
 
 Checks the GitHub repo (config "update.repo", default logan301/RustBot) for a newer commit than the one
 installed. Installing:
@@ -24,7 +24,7 @@ import zipfile
 log = logging.getLogger("update")
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATE = os.path.join(HERE, "installed.json")          # {"sha": ...} for ZIP installs (gitignored)
-UA = "RustBot-updater"
+UA = "Bud-updater"
 RESTART_CODE = 3
 # never overwritten by an update (your settings, logins, downloads and environment)
 KEEP = {"config.json", "config.json.tmp", "last_push.json", "items.json", "bot.pid", "installed.json", ".env",
@@ -132,14 +132,14 @@ def install(repo: str, sha: str) -> list[str]:
                               "Do it yourself with `git pull`.")
     else:
         try:
-            data = _get(f"https://codeload.github.com/{repo}/zip/{sha}", timeout=120)
+            data = _get(f"https://github.com/{repo}/archive/{sha}.zip", timeout=120)   # follows repo renames
         except Exception as e:
             raise UpdateError(f"download failed: {e}")
         with tempfile.TemporaryDirectory() as tmp:
             zipfile.ZipFile(io.BytesIO(data)).extractall(tmp)
             roots = [os.path.join(tmp, d) for d in os.listdir(tmp)]
             if len(roots) != 1 or not os.path.exists(os.path.join(roots[0], "bot.py")):
-                raise UpdateError("the download doesn't look like RustBot")
+                raise UpdateError("the download doesn't look like Bud")
             changed = _copy_tree(roots[0], HERE)
         save_sha(sha)
     if _read(os.path.join(HERE, "requirements.txt")) != req_before:

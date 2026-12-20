@@ -1,4 +1,4 @@
-"""Discord side of RustBot Premium: /premium, the key box, and the 'this is a Premium feature' replies."""
+"""Discord side of Bud Premium: /premium, the key box, and the 'this is a Premium feature' replies."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -21,8 +21,8 @@ def _free_list(bot: "Bot") -> str:
 def premium_embed(bot: "Bot", note: str = "") -> discord.Embed:
     pm = bot.premium
     if pm.active:
-        e = discord.Embed(title="⭐ RustBot Premium is active", color=GOLD,
-                          description="Everything is unlocked. Thanks for supporting RustBot!")
+        e = discord.Embed(title="⭐ Bud Premium is active", color=GOLD,
+                          description="Everything is unlocked. Thanks for supporting Bud!")
         e.add_field(name="Key", value=f"`…{pm.key[-4:]}`" if pm.key else "saved", inline=True)
         if pm.checked_at:
             e.add_field(name="Last checked", value=f"<t:{int(pm.checked_at)}:R>", inline=True)
@@ -30,7 +30,7 @@ def premium_embed(bot: "Bot", note: str = "") -> discord.Embed:
             e.add_field(name="Note", value=f"{pm.last.reason} Premium keeps working for up to 3 days while "
                                            "Gumroad can't be reached.", inline=False)
     else:
-        e = discord.Embed(title="RustBot: free version", color=GREY,
+        e = discord.Embed(title="Bud: free version", color=GREY,
                           description=f"**Free:** {_free_list(bot)}\n\n⭐ **Premium unlocks everything else:**\n"
                                       f"{P.FEATURES}")
         e.add_field(name="How to get it", inline=False, value=(
@@ -62,7 +62,7 @@ def buy_view() -> discord.ui.View | None:
     if not P.BUY_URL:
         return None
     v = discord.ui.View(timeout=None)
-    v.add_item(discord.ui.Button(label="Get RustBot Premium", emoji="⭐", url=P.BUY_URL))
+    v.add_item(discord.ui.Button(label="Get Bud Premium", emoji="⭐", url=P.BUY_URL))
     return v
 
 
@@ -113,7 +113,7 @@ class PremiumView(discord.ui.View):
             await self.bot.on_premium_change(None)
 
 
-class KeyModal(discord.ui.Modal, title="Enter your RustBot Premium key"):
+class KeyModal(discord.ui.Modal, title="Enter your Bud Premium key"):
     key = discord.ui.TextInput(label="Key (from your Gumroad receipt email)", min_length=8, max_length=100,
                                placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX")
 

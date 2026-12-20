@@ -1,7 +1,7 @@
 @echo off
 cd /d "%~dp0"
-title RustBot - install
-echo === RustBot installer ===
+title Bud - install
+echo === Bud installer ===
 where py >nul 2>nul && (set "PY=py -3") || (set "PY=python")
 %PY% -c "import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)" 2>nul
 if errorlevel 1 (
@@ -28,8 +28,8 @@ echo === Discord (optional) ===
 set /p DISC="Set up the Discord bot now? (y/n): "
 if /i "%DISC%"=="y" ".venv\Scripts\python.exe" set_discord.py
 echo.
-echo === RustBot Premium (optional) ===
-set /p PREM="Do you have a RustBot Premium key to enter now? (y/n): "
+echo === Bud Premium (optional) ===
+set /p PREM="Do you have a Bud Premium key to enter now? (y/n): "
 if /i "%PREM%"=="y" ".venv\Scripts\python.exe" set_premium.py
 echo.
 echo Done! Double-click "Start Bot.bat" to run the bot, then pair your server in Rust (ESC - Rust+ - Pair).

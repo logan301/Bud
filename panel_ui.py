@@ -383,7 +383,7 @@ def settings_embed(bot: "Bot", note: str = "") -> discord.Embed:
         "**Night warning** - team chat message about a minute before night and before day\n"
         "**Night warning in Discord** - post that warning in this channel too\n"
         "**Bot down DMs** - DM you if the bot loses the server for a few minutes, or crashes\n"
-        "**Update checks** - ask here when there's a new RustBot version on GitHub"))
+        "**Update checks** - ask here when there's a new Bud version on GitHub"))
     srv = bot.server
     e.add_field(name="Active server", value=(srv or {}).get("name", "none") if srv else "none", inline=False)
     if note:

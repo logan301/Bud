@@ -1,4 +1,4 @@
-# Rust bot control: start | stop | restart | status | login
+# Bud control: start | stop | restart | status | login
 param([Parameter(Mandatory = $true)][ValidateSet('start', 'stop', 'restart', 'status', 'login')][string]$Action)
 
 $BotDir = $PSScriptRoot
@@ -22,23 +22,23 @@ function Start-Bot {
     }
     # Own window so you can see the log. Closing that window also stops the bot.
     Start-Process -FilePath 'cmd.exe' -WorkingDirectory $BotDir `
-        -ArgumentList '/k', "title Rust Bot (close this window to stop the bot) && `"$Python`" watchdog.py"
+        -ArgumentList '/k', "title Bud (close this window to stop the bot) && `"$Python`" watchdog.py"
     for ($i = 0; $i -lt 20 -and -not (Get-BotProcess); $i++) { Start-Sleep -Milliseconds 500 }
-    if (Get-BotProcess) { Write-Host 'Bot started. Its log is in the "Rust Bot" window.' -ForegroundColor Green }
-    else { Write-Host 'Bot did not start - check the "Rust Bot" window for an error.' -ForegroundColor Red }
+    if (Get-BotProcess) { Write-Host 'Bot started. Its log is in the "Bud" window.' -ForegroundColor Green }
+    else { Write-Host 'Bot did not start - check the "Bud" window for an error.' -ForegroundColor Red }
 }
 
 function Stop-Bot {
     $p = Get-BotProcess
     if (-not $p) { Write-Host 'The bot is not running.' -ForegroundColor Yellow; return }
-    # Also close the "Rust Bot" window (cmd.exe) and the venv launcher that started it.
+    # Also close the "Bud" window (cmd.exe; "Rust Bot" before the rename) and the venv launcher that started it.
     $procs = Get-CimInstance Win32_Process
     $chain = @($p.Id)
     $cur = $procs | Where-Object ProcessId -eq $p.Id
     while ($cur -and $cur.ParentProcessId) {
         $parent = $procs | Where-Object ProcessId -eq $cur.ParentProcessId
         if (-not $parent -or $parent.Name -notin @('python.exe', 'cmd.exe')) { break }
-        if ($parent.Name -eq 'cmd.exe' -and $parent.CommandLine -notlike '*Rust Bot*') { break }
+        if ($parent.Name -eq 'cmd.exe' -and $parent.CommandLine -notlike '*Rust Bot*' -and $parent.CommandLine -notlike '*title Bud (close*') { break }
         $chain += $parent.ProcessId
         $cur = $parent
     }

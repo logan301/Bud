@@ -1,6 +1,6 @@
 @echo off
 cd /d "%~dp0"
-title RustBot - Premium key
+title Bud - Premium key
 if not exist ".venv\Scripts\python.exe" (
   echo The bot is not installed yet - double-click install.bat first.
   pause

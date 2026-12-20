@@ -61,11 +61,11 @@ COMMAND_HELP: dict[str, tuple[str, str]] = {
               "Discord members get pinged when a raid alarm goes off, which alarms ping, a cooldown, "
               "on/off, a test ping button, and up to 3 cameras whose snapshots are posted with the ping "
               "(cameras only work while you're offline)."),
-    "update": ("/update", "Discord slash command. Checks GitHub for a newer RustBot. The bot also checks by itself "
+    "update": ("/update", "Discord slash command. Checks GitHub for a newer Bud. The bot also checks by itself "
                "every 6 hours and posts in Discord when there's one, with Download & install / Not now / Skip this "
                "version buttons (only the bot's owner or a server admin can install). Your config, logins and "
                "downloads are kept; the bot restarts itself after installing."),
-    "premium": ("premium", "Shows whether this bot has RustBot Premium and how to get it. The free version has "
+    "premium": ("premium", "Shows whether this bot has Bud Premium and how to get it. The free version has "
                 "help, pop and time; Premium unlocks everything else. Enter a key with /premium in Discord or "
                 "Enter Premium Key.bat on the bot's PC."),
     "status": ("/status [remove]", "Discord slash command. Posts and pins a live status message (players, "
@@ -74,7 +74,7 @@ COMMAND_HELP: dict[str, tuple[str, str]] = {
                "Run it again to move it to the bottom; /status remove deletes it."),
 }
 HELP_ALIASES = {"online": "team", "switch": "sw", "storage": "sm"}
-# typed commands that need RustBot Premium (the free version has help, pop, time and premium)
+# typed commands that need Bud Premium (the free version has help, pop, time and premium)
 PREMIUM_COMMANDS = {"wipe", "team", "online", "afk", "events", "sw", "switch", "switches", "alarms", "monitors",
                     "entities", "sm", "storage", "upkeep", "leader", "rename", "servers", "server", "timer",
                     "timers", "map"}
@@ -223,19 +223,19 @@ class Bot:
         return self.premium.active
 
     def locked_text(self, what: str) -> str:
-        return f"{what} is a RustBot Premium feature. Free: {self.cfg['prefix']}help {self.cfg['prefix']}pop " \
+        return f"{what} is a Bud Premium feature. Free: {self.cfg['prefix']}help {self.cfg['prefix']}pop " \
                f"{self.cfg['prefix']}time. {P.buy_text()}."
 
     async def on_premium_change(self, res: P.Check | None) -> None:
         """Premium was switched on or off while running: tell the team and refresh the status message."""
         if self.is_premium:
-            await self.say("RustBot Premium is on - every command is unlocked.")
-            await self.discord_send("⭐ **RustBot Premium is on** - everything is unlocked. Thanks for the support!",
+            await self.say("Bud Premium is on - every command is unlocked.")
+            await self.discord_send("⭐ **Bud Premium is on** - everything is unlocked. Thanks for the support!",
                                     force=True)
         else:
             why = f" {res.reason}" if res and not res.ok else ""
-            await self.say(f"RustBot Premium is off - back to the free version.{why}")
-            await self.discord_send(f"RustBot Premium is **off** - back to the free version.{why} "
+            await self.say(f"Bud Premium is off - back to the free version.{why}")
+            await self.discord_send(f"Bud Premium is **off** - back to the free version.{why} "
                                     "Use /premium to enter a key.", force=True)
         self._status_locked = False
         await self.update_status()
@@ -248,7 +248,7 @@ class Bot:
         from premium_ui import buy_view, premium_embed
         try:
             await self.discord_channel.send(
-                content="📢 **RustBot now has a free version and a paid Premium version.** This bot is on the "
+                content="📢 **Bud now has a free version and a paid Premium version.** This bot is on the "
                         "free version.", embed=premium_embed(self), view=buy_view())
         except Exception as e:
             log.warning("couldn't post the premium notice: %s", e)
@@ -640,7 +640,7 @@ class Bot:
                     save_config(self.cfg)
                     msg = f"Paired {etype} '{name}' (id {eid}). Rename: {self.cfg['prefix']}rename {eid} <name>"
                     if not self.is_premium:
-                        msg = f"Paired {etype} '{name}' (id {eid}). Using devices needs RustBot Premium."
+                        msg = f"Paired {etype} '{name}' (id {eid}). Using devices needs Bud Premium."
                     await asyncio.gather(self.say(msg), self.discord_send(msg))
                 if key == self.cfg.get("active_server") and self.client and self.client.connected.is_set():
                     await self.subscribe_entity(int(eid))
@@ -720,7 +720,7 @@ class Bot:
                     name = (self.server or {}).get("name", "the server")
                     mins = int((time.time() - self._down_since) // 60)
                     self._down_alerted = await dm_async(
-                        self.discord, self.cfg, f"⚠️ **RustBot is disconnected** from {name} for {mins} min - "
+                        self.discord, self.cfg, f"⚠️ **Bud is disconnected** from {name} for {mins} min - "
                         f"{self._down_reason}. Alarms won't reach you until it's back. It keeps retrying by itself.")
             except Exception:
                 log.exception("down alert")
@@ -729,7 +729,7 @@ class Bot:
         if self._down_alerted:
             from down_alerts import dm_async
             asyncio.get_running_loop().create_task(dm_async(
-                self.discord, self.cfg, f"✅ **RustBot is back online** on {(self.server or {}).get('name', 'the server')}."))
+                self.discord, self.cfg, f"✅ **Bud is back online** on {(self.server or {}).get('name', 'the server')}."))
         self._down_since, self._down_alerted = None, False
         self.reset_state()
         self.load_time_profile()
@@ -880,7 +880,7 @@ class Bot:
             return help_text(args[0] if args else None, p, self.is_premium)
         if cmd == "premium":
             if self.is_premium:
-                return ["RustBot Premium is active - everything is unlocked."]
+                return ["Bud Premium is active - everything is unlocked."]
             return [f"This bot is on the free version ({p}help {p}pop {p}time). {P.buy_text()}. Then enter the "
                     "key with /premium in Discord or Enter Premium Key.bat on the bot's PC."]
         if cmd in PREMIUM_COMMANDS and not self.is_premium:
@@ -1201,7 +1201,7 @@ class Bot:
             self.cfg["status_message"] = {"channel_id": str(msg.channel.id), "message_id": str(msg.id)}
             save_config(self.cfg)
             try:
-                await msg.pin(reason="RustBot live status")
+                await msg.pin(reason="Bud live status")
                 note = "Posted and pinned."
             except discord.Forbidden:
                 note = "Posted, but I couldn't pin it - give the bot **Manage Messages** (or pin it yourself)."
@@ -1209,7 +1209,7 @@ class Bot:
                 note = f"Posted, but pinning failed: {e}"
             await interaction.followup.send(f"{note} It updates every minute.", ephemeral=True)
 
-        @tree.command(name="premium", description="RustBot Premium: see what it unlocks, or enter your key")
+        @tree.command(name="premium", description="Bud Premium: see what it unlocks, or enter your key")
         async def slash_premium(interaction: discord.Interaction):
             from premium_ui import PremiumView, premium_embed
             await interaction.response.send_message(embed=premium_embed(self), view=PremiumView(self),

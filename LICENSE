@@ -1,14 +1,14 @@
-RustBot License
+Bud License
 
 Copyright (c) 2026 logan301. All rights reserved.
 
-This license covers RustBot from the version that introduced RustBot Premium onwards. Earlier versions were
+This license covers Bud from the version that introduced Bud Premium onwards. Earlier versions were
 released under the MIT License and stay under it.
 
 1. What you may do
-   - Download, install and run RustBot on your own computer, for you and your Rust team.
+   - Download, install and run Bud on your own computer, for you and your Rust team.
    - Use the free features without paying.
-   - Use the Premium features while you have an active RustBot Premium key bought from the official store
+   - Use the Premium features while you have an active Bud Premium key bought from the official store
      linked in README.md.
    - Read the source code and change it for your own private use, as long as you follow section 2.
    - Fork this repository on GitHub to suggest changes through pull requests.
@@ -17,20 +17,20 @@ released under the MIT License and stay under it.
    - Remove, disable, change or get around the Premium key check, or use Premium features without an active
      key.
    - Share, publish, sell or give away your key, or any key that isn't yours.
-   - Share, publish, sell or give away copies of RustBot (changed or not) outside a GitHub fork made to
+   - Share, publish, sell or give away copies of Bud (changed or not) outside a GitHub fork made to
      suggest changes.
-   - Run RustBot as a paid or hosted service for other people.
+   - Run Bud as a paid or hosted service for other people.
 
 3. Third-party code
-   Parts of RustBot come from other open-source projects and stay under their own licenses. See
+   Parts of Bud come from other open-source projects and stay under their own licenses. See
    THIRD_PARTY_NOTICES.md.
 
 4. No warranty
-   RUSTBOT IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
+   BUD IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
    THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF
-   CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH RUSTBOT OR THE USE OR OTHER DEALINGS
-   IN RUSTBOT.
+   CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH BUD OR THE USE OR OTHER DEALINGS
+   IN BUD.
 
 5. Ending
-   If you break these terms, your permission to use RustBot ends, and your Premium key may be turned off.
+   If you break these terms, your permission to use Bud ends, and your Premium key may be turned off.

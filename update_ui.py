@@ -23,7 +23,7 @@ def update_embed(info: dict, repo: str) -> discord.Embed:
     lines = [f"• {c}" for c in info["changes"][:12]]
     if len(info["changes"]) > 12:
         lines.append(f"…and {len(info['changes']) - 12} more")
-    e = discord.Embed(title="⬆️ A RustBot update is available", color=BLURPLE,
+    e = discord.Embed(title="⬆️ A Bud update is available", color=BLURPLE,
                       url=f"https://github.com/{repo}/commits/{info['sha']}",
                       description="**What's new:**\n" + ("\n".join(lines) or "• small fixes"))
     e.set_footer(text=f"{info['behind']} change(s) · version {info['short']} · your settings and logins are kept")
@@ -127,7 +127,7 @@ async def update_loop(bot: "Bot") -> None:
 
 
 def register(bot: "Bot", tree: discord.app_commands.CommandTree) -> None:
-    @tree.command(name="update", description="Check GitHub for a newer RustBot and offer to install it")
+    @tree.command(name="update", description="Check GitHub for a newer Bud and offer to install it")
     async def slash_update(interaction: discord.Interaction):
         await interaction.response.defer(thinking=True, ephemeral=True)
         try:
@@ -136,7 +136,7 @@ def register(bot: "Bot", tree: discord.app_commands.CommandTree) -> None:
             await interaction.followup.send(f"Couldn't check for updates: `{e}`", ephemeral=True)
             return
         if not info:
-            await interaction.followup.send(f"✅ RustBot is up to date ({(updater.local_sha() or '?')[:7]}).",
+            await interaction.followup.send(f"✅ Bud is up to date ({(updater.local_sha() or '?')[:7]}).",
                                             ephemeral=True)
             return
         await interaction.followup.send(embed=update_embed(info, _repo(bot)[0]), view=UpdateView(bot),

@@ -1,7 +1,7 @@
 """Runs bot.py and restarts it if it crashes, sending you a Discord DM each time.
 
 Start Bot.bat runs this instead of bot.py directly. Stopping the bot normally (Stop Bot.bat, closing the
-"Rust Bot" window, Ctrl+C) stops this too and sends nothing.
+"Bud" window, Ctrl+C) stops this too and sends nothing.
 """
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ except Exception:
 
 
 def dm_sync(cfg: dict, text: str) -> None:
-    if premium.cached_active(cfg):          # crash DMs are a RustBot Premium feature
+    if premium.cached_active(cfg):          # crash DMs are a Bud Premium feature
         _dm_sync(cfg, text)
 
 
@@ -64,11 +64,11 @@ def main() -> None:
         cfg = load_config()
         if len(crashes) >= MAX_CRASHES:
             print(f"[watchdog] the bot crashed {len(crashes)} times in 10 minutes - giving up.", flush=True)
-            dm_sync(cfg, f"🛑 **RustBot keeps crashing** ({len(crashes)} times in 10 minutes), so it's been left "
-                         f"stopped. Check the \"Rust Bot\" window on your PC.\n```\n{last}\n```")
+            dm_sync(cfg, f"🛑 **Bud keeps crashing** ({len(crashes)} times in 10 minutes), so it's been left "
+                         f"stopped. Check the \"Bud\" window on your PC.\n```\n{last}\n```")
             return
         print(f"[watchdog] the bot stopped unexpectedly (code {code}) - restarting in {RESTART_DELAY}s", flush=True)
-        dm_sync(cfg, f"⚠️ **RustBot crashed** and is restarting by itself.\n```\n{last}\n```")
+        dm_sync(cfg, f"⚠️ **Bud crashed** and is restarting by itself.\n```\n{last}\n```")
         time.sleep(RESTART_DELAY)
 
 

@@ -1,11 +1,11 @@
-"""RustBot Premium: the license key check.
+"""Bud Premium: the license key check.
 
-The free version has !help, !pop and !time. Everything else needs a RustBot Premium key, bought on Gumroad.
+The free version has !help, !pop and !time. Everything else needs a Bud Premium key, bought on Gumroad.
 The key lives in premium.key next to this file (never uploaded to git). The bot checks it with Gumroad when it
 starts, whenever premium.key changes, and every 6 hours. If Gumroad can't be reached, a key that checked out
 in the last 3 days keeps working, so a Gumroad outage doesn't switch off anyone's raid alarms.
 
-This file is covered by the RustBot license (LICENSE): don't remove or get around the key check.
+This file is covered by the Bud license (LICENSE): don't remove or get around the key check.
 """
 from __future__ import annotations
 
@@ -24,8 +24,8 @@ from dataclasses import dataclass
 log = logging.getLogger("premium")
 
 # ---- set these to your Gumroad product (Gumroad -> Products -> your product -> "License key" section) ----
-GUMROAD_PRODUCT_ID = "kX55xCvPSKePX21bmp3QFg=="    # RustBot Premium (license keys must be on for it)
-BUY_URL = "https://loganverse13.gumroad.com/l/kznurf"
+GUMROAD_PRODUCT_ID = "kX55xCvPSKePX21bmp3QFg=="    # Bud Premium (license keys must be on for it)
+BUY_URL = "https://loganverse13.gumroad.com/l/bud"
 # -----------------------------------------------------------------------------------------------------------
 
 VERIFY_URL = "https://api.gumroad.com/v2/licenses/verify"
@@ -83,15 +83,15 @@ def _sig(key: str, until: int) -> str:
 
 
 def verify(key: str, count_install: bool = False, timeout: float = 15) -> Check:
-    """Ask Gumroad whether `key` is a paid, active RustBot Premium key. Blocking (run it in an executor)."""
+    """Ask Gumroad whether `key` is a paid, active Bud Premium key. Blocking (run it in an executor)."""
     key = key.strip()
     if not GUMROAD_PRODUCT_ID:
-        return Check(False, "RustBot Premium isn't on sale yet.")
+        return Check(False, "Bud Premium isn't on sale yet.")
     if not key:
         return Check(False, "No key entered.")
     data = urllib.parse.urlencode({"product_id": GUMROAD_PRODUCT_ID, "license_key": key,
                                    "increment_uses_count": "true" if count_install else "false"}).encode()
-    req = urllib.request.Request(VERIFY_URL, data=data, headers={"User-Agent": "RustBot"})
+    req = urllib.request.Request(VERIFY_URL, data=data, headers={"User-Agent": "Bud"})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             body = json.loads(r.read().decode("utf-8", "replace"))
@@ -106,7 +106,7 @@ def verify(key: str, count_install: bool = False, timeout: float = 15) -> Check:
         return Check(False, f"Couldn't reach Gumroad ({e.__class__.__name__}).", definite=False)
 
     if not body.get("success"):
-        return Check(False, "That key isn't a valid RustBot Premium key. Copy it again from your Gumroad "
+        return Check(False, "That key isn't a valid Bud Premium key. Copy it again from your Gumroad "
                             "receipt email (or your Gumroad library).")
     p = body.get("purchase") or {}
     uses = int(body.get("uses") or 0)

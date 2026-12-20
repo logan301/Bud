@@ -1,12 +1,12 @@
-// Start Rust Bot.exe - double-click launcher (runs botctl.ps1 start).
+// Start Bud.exe - double-click launcher (runs botctl.ps1 start).
 // Put the exe in the bot folder (or one folder below it). Build with build_launcher.ps1.
 using System;
 using System.Diagnostics;
 using System.IO;
 using System.Windows.Forms;
 
-[assembly: System.Reflection.AssemblyTitle("Start Rust Bot")]
-[assembly: System.Reflection.AssemblyProduct("Rust Bot")]
+[assembly: System.Reflection.AssemblyTitle("Start Bud")]
+[assembly: System.Reflection.AssemblyProduct("Bud")]
 
 static class StartRustBot
 {
@@ -25,7 +25,7 @@ static class StartRustBot
         if (BotDir == null)
         {
             MessageBox.Show("Can't find botctl.ps1.\n\nPut this exe inside the bot folder.",
-                "Rust Bot", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                "Bud", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return;
         }
         string script = Path.Combine(BotDir, "botctl.ps1");
@@ -52,6 +52,6 @@ static class StartRustBot
         else if (!output.Contains("Bot started")) icon = MessageBoxIcon.Error;
 
         MessageBox.Show(output.Length > 0 ? output : "No response from the bot script.",
-            "Rust Bot", MessageBoxButtons.OK, icon);
+            "Bud", MessageBoxButtons.OK, icon);
     }
 }

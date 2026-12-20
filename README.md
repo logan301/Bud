@@ -1,14 +1,16 @@
-# RustBot — a Rust+ bot for your team
+# Bud — a Rust+ bot for your team
+
+[![Bud Premium](docs/bud-premium-cover.png)](https://loganverse13.gumroad.com/l/bud)
 
 A self-hosted [Rust+](https://rust.facepunch.com/companion) companion bot. It runs on your own PC, sits in your
 team chat and your Discord, and gives you raid alarm pings, smart switch control, a live status panel, camera
 snapshots, timers and more.
 
-**Free version:** the basics, free forever. **RustBot Premium:** everything, as a monthly subscription.
+**Free version:** the basics, free forever. **Bud Premium:** everything, as a monthly subscription.
 
-### ⭐ [Get RustBot Premium](https://loganverse13.gumroad.com/l/kznurf)
+### ⭐ [Get Bud Premium](https://loganverse13.gumroad.com/l/bud)
 
-📺 **Video guide:** [How to install and use RustBot](https://youtu.be/8-s49CkWsYg) (3 minutes)
+📺 **Video guide:** [How to install and use Bud](https://youtu.be/8-s49CkWsYg) (3 minutes)
 
 > Unofficial. Not affiliated with Facepunch Studios. It only uses the official Rust+ companion API
 > (the same one the Rust+ phone app uses), so it doesn't touch the game client.
@@ -36,7 +38,7 @@ snapshots, timers and more.
 | More than one paired server (`!servers`, `!server`) | | ✅ |
 
 Premium is a monthly subscription on Gumroad; the price is on the
-[store page](https://loganverse13.gumroad.com/l/kznurf). Cancel any time.
+[store page](https://loganverse13.gumroad.com/l/bud). Cancel any time.
 
 ## Setup guide
 
@@ -52,7 +54,7 @@ Premium is a monthly subscription on Gumroad; the price is on the
 
 Prefer watching? Here's the [3-minute video guide](https://youtu.be/8-s49CkWsYg).
 
-1. Download this repo (**Code → Download ZIP**) and unzip it somewhere permanent, e.g. `C:\RustBot`.
+1. Download this repo (**Code → Download ZIP**) and unzip it somewhere permanent, e.g. `C:\Bud`.
 2. Double-click **`install.bat`**. It:
    - creates a private Python environment (`.venv`) and installs the packages
    - downloads Rust item names
@@ -60,7 +62,7 @@ Prefer watching? Here's the [3-minute video guide](https://youtu.be/8-s49CkWsYg)
      third-party app warning, read it and click Continue yourself to allow Rust+.
    - asks if you want to set up Discord now (see step 2)
    - asks if you have a Premium key (see step 3)
-3. Double-click **`Start Bot.bat`**. A window titled "Rust Bot" opens with the log. Keep it open
+3. Double-click **`Start Bot.bat`**. A window titled "Bud" opens with the log. Keep it open
    (closing it stops the bot).
 4. In Rust: **ESC → Rust+ → Pair with Server**. The bot connects and says hello in team chat.
 5. To pair devices (Premium), hold **E** on a smart switch / smart alarm / storage monitor / camera → **Pair**.
@@ -81,14 +83,14 @@ By default Discord only gets replies to commands typed in Discord. With Premium,
 
 ### Step 3: Get Premium and enter your key
 
-1. Buy **[RustBot Premium on Gumroad](https://loganverse13.gumroad.com/l/kznurf)**.
+1. Buy **[Bud Premium on Gumroad](https://loganverse13.gumroad.com/l/bud)**.
 2. Gumroad emails you a **license key** (it's also in your Gumroad library). Copy it.
 3. Enter it **one** of these ways:
    - **In Discord:** type `/premium` → **Enter key** → paste → Submit. Only the bot's owner or a server
      admin can do this, and only you see the reply.
    - **On the PC that runs the bot:** double-click **`Enter Premium Key.bat`** and paste the key.
    - **Linux:** `./rustbot.sh premium`
-4. That's it. The bot checks the key with Gumroad and says "RustBot Premium is on" in team chat and Discord.
+4. That's it. The bot checks the key with Gumroad and says "Bud Premium is on" in team chat and Discord.
    No restart needed.
 
 `!premium` in team chat or `/premium` in Discord shows whether the bot has Premium.
@@ -101,10 +103,10 @@ By default Discord only gets replies to commands typed in Discord. With Premium,
 | `Stop Bot.bat` | Stops it |
 | `Restart Bot.bat` | Restart (after changing `config.json`) |
 | `Is Bot Running.bat` | Shows if it's running |
-| `Enter Premium Key.bat` | Enter or change your RustBot Premium key |
+| `Enter Premium Key.bat` | Enter or change your Bud Premium key |
 | `Log In Again (every 14 days).bat` | Facepunch's Rust+ login expires after ~14 days. Run this to log in again |
 
-Optional: run `launcher\build_launcher.ps1` to build a double-clickable **Start Rust Bot.exe**.
+Optional: run `launcher\build_launcher.ps1` to build a double-clickable **Start Bud.exe**.
 
 ### Linux
 
@@ -159,7 +161,7 @@ Type them in team chat with the prefix (`!` by default) or in the Discord channe
 | ⭐ `/status` | Pinned status message (pop, day/night, wipe, team online, recent events) that updates every minute, with buttons for Switches, Cameras, Alarms, Timers, Team and Settings. `/status remove` deletes it |
 | ⭐ `/camera <id> [style]` | Camera snapshot (see below) |
 | `/premium` | See what Premium unlocks, or enter your key |
-| `/update` | Check GitHub for a newer RustBot and install it (owner or server admin) |
+| `/update` | Check GitHub for a newer Bud and install it (owner or server admin) |
 
 The **night warning** (⭐) is automatic. Turn it off, or also post it in Discord, with ⚙️ Settings under
 `/status` (*Night warning* / *Night warning in Discord*) or `notify.night_warning` /
@@ -177,7 +179,7 @@ button (your settings, logins and Premium key are kept). `/update` checks right 
 
 Facepunch's Power Trip update (6 Aug 2026) stopped sending **vending machines and world events** (Cargo Ship,
 Patrol Helicopter, Chinook/oil rig, Travelling Vendor) to every Rust+ app and bot; locked crates and explosions
-were already removed in 2023. So RustBot has no shop search or event alerts. No Rust+ bot can offer them
+were already removed in 2023. So Bud has no shop search or event alerts. No Rust+ bot can offer them
 without reading the game client, which can get you banned.
 
 ## Cameras (⭐)
@@ -186,10 +188,10 @@ Set a camera's ID in game (hold **E** on it), then use `/camera <id>` in Discord
 
 - Rust+ only shows cameras while **your character is offline** (left the server).
 - Monument cameras can't be viewed.
-- Facepunch doesn't allow extensive automation of cameras through Rust+, so RustBot only looks at cameras
+- Facepunch doesn't allow extensive automation of cameras through Rust+, so Bud only looks at cameras
   when you ask (`/camera`) or when a raid alarm goes off (max 3 cameras, with the alarm cooldown).
 - The picture is rebuilt from Rust+'s low-resolution depth data. It's not a real screenshot.
-  With **Rust+ premium** (Facepunch's, separate from RustBot Premium) the bot also gets the objects in view, so
+  With **Rust+ premium** (Facepunch's, separate from Bud Premium) the bot also gets the objects in view, so
   walls/foundations are drawn with their real building grade, and each player's pose and clothing is listed.
 
 ### `style:ai` (optional, free AI)
@@ -230,6 +232,6 @@ decoder ported from [RustPlusApi](https://github.com/HandyS11/RustPlusApi) (MIT)
 
 ## License
 
-RustBot is free to download and use, and Premium needs a paid key. You may not remove the key check or share
-copies. See [LICENSE](LICENSE) for the full terms. Versions released before RustBot Premium stay under the MIT
+Bud is free to download and use, and Premium needs a paid key. You may not remove the key check or share
+copies. See [LICENSE](LICENSE) for the full terms. Versions released before Bud Premium stay under the MIT
 license they were released with.

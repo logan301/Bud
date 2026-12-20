@@ -39,7 +39,7 @@ def main() -> int:
                 collect(json.load(fh), secrets)
         except (OSError, ValueError):
             pass
-    try:                                   # your RustBot Premium key
+    try:                                   # your Bud Premium key
         with open(os.path.join(ROOT, "premium.key"), encoding="utf-8") as fh:
             collect(fh.read().strip(), secrets)
     except OSError:
