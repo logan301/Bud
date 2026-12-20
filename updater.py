@@ -27,7 +27,8 @@ STATE = os.path.join(HERE, "installed.json")          # {"sha": ...} for ZIP ins
 UA = "RustBot-updater"
 RESTART_CODE = 3
 # never overwritten by an update (your settings, logins, downloads and environment)
-KEEP = {"config.json", "config.json.tmp", "last_push.json", "items.json", "bot.pid", "installed.json", ".env"}
+KEEP = {"config.json", "config.json.tmp", "last_push.json", "items.json", "bot.pid", "installed.json", ".env",
+        "premium.key"}
 KEEP_DIRS = {".venv", "venv", ".git", "references", "basebuilder", "__pycache__"}
 
 

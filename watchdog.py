@@ -11,8 +11,9 @@ import subprocess
 import sys
 import time
 
+import premium
 from config import load_config
-from down_alerts import dm_sync
+from down_alerts import dm_sync as _dm_sync
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MAX_CRASHES, WINDOW = 5, 600          # give up after 5 crashes in 10 minutes
@@ -22,6 +23,11 @@ try:
     sys.stdout.reconfigure(errors="replace")
 except Exception:
     pass
+
+
+def dm_sync(cfg: dict, text: str) -> None:
+    if premium.cached_active(cfg):          # crash DMs are a RustBot Premium feature
+        _dm_sync(cfg, text)
 
 
 def run_once() -> tuple[int, list[str]]:

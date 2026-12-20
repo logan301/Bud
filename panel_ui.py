@@ -42,6 +42,13 @@ class StatusPanel(discord.ui.View):
         super().__init__(timeout=None)
         self.bot = bot
 
+    async def interaction_check(self, i: discord.Interaction) -> bool:
+        if self.bot.is_premium:
+            return True
+        from premium_ui import send_locked
+        await send_locked(i, self.bot, "The status panel buttons")
+        return False
+
     async def _open(self, i: discord.Interaction, embed: discord.Embed, view: discord.ui.View) -> None:
         await i.response.send_message(embed=embed, view=view, ephemeral=True)
 

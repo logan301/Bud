@@ -13,7 +13,7 @@ sys.path.insert(0, ROOT)
 from fcm import EXPO_PROJECT_ID, GCM_SENDER_ID, GMS_APP_ID  # noqa: E402  public Rust+ app constants
 
 PRIVATE_FILES = ("config.json", "last_push.json")
-NEVER_COMMIT = {"config.json", "last_push.json", "items.json", "bot.pid"}
+NEVER_COMMIT = {"config.json", "last_push.json", "items.json", "bot.pid", "premium.key"}
 
 
 PUBLIC_KEYS = {"update"}   # config sections with no secrets (e.g. the public GitHub repo name)
@@ -39,6 +39,11 @@ def main() -> int:
                 collect(json.load(fh), secrets)
         except (OSError, ValueError):
             pass
+    try:                                   # your RustBot Premium key
+        with open(os.path.join(ROOT, "premium.key"), encoding="utf-8") as fh:
+            collect(fh.read().strip(), secrets)
+    except OSError:
+        pass
     secrets -= {str(GCM_SENDER_ID), str(GMS_APP_ID), str(EXPO_PROJECT_ID)}
     secrets = {s for s in secrets if " " not in s and not s.startswith("@cf/")}
     staged = subprocess.run(["git", "diff", "--cached", "--name-only", "-z", "--diff-filter=ACMR"],
