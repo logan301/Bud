@@ -6,7 +6,7 @@ snapshots, timers and more.
 
 **Free version:** the basics, free forever. **RustBot Premium:** everything, as a monthly subscription.
 
-### ⭐ [Get RustBot Premium](https://GUMROAD-LINK-GOES-HERE)
+### ⭐ [Get RustBot Premium](https://loganverse13.gumroad.com/l/kznurf)
 
 📺 **Video guide:** [How to install and use RustBot](https://youtu.be/8-s49CkWsYg) (3 minutes)
 
@@ -36,7 +36,7 @@ snapshots, timers and more.
 | More than one paired server (`!servers`, `!server`) | | ✅ |
 
 Premium is a monthly subscription on Gumroad; the price is on the
-[store page](https://GUMROAD-LINK-GOES-HERE). Cancel any time.
+[store page](https://loganverse13.gumroad.com/l/kznurf). Cancel any time.
 
 ## Setup guide
 
@@ -81,7 +81,7 @@ By default Discord only gets replies to commands typed in Discord. With Premium,
 
 ### Step 3: Get Premium and enter your key
 
-1. Buy **[RustBot Premium on Gumroad](https://GUMROAD-LINK-GOES-HERE)**.
+1. Buy **[RustBot Premium on Gumroad](https://loganverse13.gumroad.com/l/kznurf)**.
 2. Gumroad emails you a **license key** (it's also in your Gumroad library). Copy it.
 3. Enter it **one** of these ways:
    - **In Discord:** type `/premium` → **Enter key** → paste → Submit. Only the bot's owner or a server

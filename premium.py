@@ -24,8 +24,8 @@ from dataclasses import dataclass
 log = logging.getLogger("premium")
 
 # ---- set these to your Gumroad product (Gumroad -> Products -> your product -> "License key" section) ----
-GUMROAD_PRODUCT_ID = ""          # the product_id Gumroad shows next to "Generate a unique license key"
-BUY_URL = ""                     # the product's link, e.g. https://yourname.gumroad.com/l/rustbot
+GUMROAD_PRODUCT_ID = "kX55xCvPSKePX21bmp3QFg=="    # RustBot Premium (license keys must be on for it)
+BUY_URL = "https://loganverse13.gumroad.com/l/kznurf"
 # -----------------------------------------------------------------------------------------------------------
 
 VERIFY_URL = "https://api.gumroad.com/v2/licenses/verify"
