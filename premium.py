@@ -24,7 +24,7 @@ from dataclasses import dataclass
 
 log = logging.getLogger("premium")
 
-SITE = "https://bud-premium.pages.dev"        # the Bud website (checkout + "has this Steam ID paid?")
+SITE = "https://bud-premium.logan-atkins19.workers.dev"        # the Bud website (checkout + "has this Steam ID paid?")
 FREE_COMMANDS = {"help", "pop", "time", "premium", "update"}   # /update stays free so everyone gets fixes
 RECHECK_PREMIUM = 6 * 3600
 RECHECK_FREE = 30 * 60

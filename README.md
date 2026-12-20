@@ -1,6 +1,6 @@
 # Bud — a Rust+ bot for your team
 
-[![Bud Premium](docs/bud-premium-cover.png)](https://bud-premium.pages.dev)
+[![Bud Premium](docs/bud-premium-cover.png)](https://bud-premium.logan-atkins19.workers.dev)
 
 A self-hosted [Rust+](https://rust.facepunch.com/companion) companion bot. It runs on your own PC, sits in your
 team chat and your Discord, and gives you raid alarm pings, smart switch control, a live status panel, camera
@@ -8,7 +8,7 @@ snapshots, timers and more.
 
 **Free version:** the basics, free forever. **Bud Premium:** everything, as a monthly subscription.
 
-### ⭐ [Get Bud Premium](https://bud-premium.pages.dev)
+### ⭐ [Get Bud Premium](https://bud-premium.logan-atkins19.workers.dev)
 
 📺 **Video guide:** [How to install and use Bud](https://youtu.be/8-s49CkWsYg) (3 minutes)
 
@@ -37,7 +37,7 @@ snapshots, timers and more.
 | **Bot down DMs** if it loses the server or crashes | | ✅ |
 | More than one paired server (`!servers`, `!server`) | | ✅ |
 
-Premium is a monthly subscription, paid with PayPal or a card on the [Bud website](https://bud-premium.pages.dev). Cancel any time.
+Premium is a monthly subscription, paid with PayPal or a card on the [Bud website](https://bud-premium.logan-atkins19.workers.dev). Cancel any time.
 
 ## Setup guide
 
@@ -82,7 +82,7 @@ By default Discord only gets replies to commands typed in Discord. With Premium,
 ### Step 3: Get Premium
 
 1. Type `/premium` in Discord (or `!premium` in team chat) and press **Get Premium**. The Bud website opens
-   with your Steam account already filled in. (Or go to the [Bud website](https://bud-premium.pages.dev) and paste your Steam profile
+   with your Steam account already filled in. (Or go to the [Bud website](https://bud-premium.logan-atkins19.workers.dev) and paste your Steam profile
    link: use the Steam account Bud logged in with.)
 2. Pay with PayPal or a card.
 3. That's it. Bud turns Premium on by itself within a minute and says "Bud Premium is on" in team chat and
