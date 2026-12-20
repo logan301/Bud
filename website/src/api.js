@@ -125,6 +125,7 @@ async function ensureSetup(env, origin) {
 }
 
 async function config(url, env) {
+  if (!env.PAYPAL_CLIENT_ID || !env.PAYPAL_SECRET) return json({ error: "Checkout isn't open yet." }, 503);
   const setup = await ensureSetup(env, url.origin);
   return json({ clientId: env.PAYPAL_CLIENT_ID, planId: setup.plan, price: setup.price });
 }

@@ -1,9 +1,14 @@
-# Bud Premium website + backend, hosted free on Cloudflare Pages.
-# Deploy:  npx wrangler pages deploy
+# Bud Premium website + backend, hosted free on Cloudflare Workers.
+# Deploy:  npx wrangler deploy
 # Secret (set in the Cloudflare dashboard, never in this file):  PAYPAL_SECRET
 name = "bud-premium"
-pages_build_output_dir = "./public"
+main = "src/worker.js"
 compatibility_date = "2026-12-01"
+workers_dev = true
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
 
 [vars]
 PAYPAL_API = "https://api-m.paypal.com"      # live PayPal (sandbox: https://api-m.sandbox.paypal.com)
@@ -12,4 +17,4 @@ PRICE = "3.99"                               # USD per month (changing it makes 
 
 [[kv_namespaces]]
 binding = "SUBS"
-id = ""                                      # filled in on the first deploy
+id = "local-dev"                             # replaced with the real id on the first deploy
