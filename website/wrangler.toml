@@ -17,4 +17,4 @@ PRICE = "3.99"                               # USD per month (changing it makes 
 
 [[kv_namespaces]]
 binding = "SUBS"
-id = "local-dev"                             # replaced with the real id on the first deploy
+# no id: Cloudflare creates this storage on the first deploy
