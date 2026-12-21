@@ -6,6 +6,9 @@ when it starts, every 30 minutes while it's on the free version (every 30 second
 opens the buy link), and every 6 hours once it has Premium. If the website can't be reached, Premium that was
 confirmed in the last 3 days keeps working, so an outage doesn't switch off anyone's raid alarms.
 
+Right now ENABLED is False: Bud is completely free, nothing is locked and the website is never asked.
+Set it to True to bring back the free version + paid Premium.
+
 This file is covered by the Bud license (LICENSE): don't remove or get around the Premium check.
 """
 from __future__ import annotations
@@ -24,6 +27,7 @@ from dataclasses import dataclass
 
 log = logging.getLogger("premium")
 
+ENABLED = False                                # False = every feature is free (Premium switched off)
 SITE = "https://bud-premium.logan-atkins19.workers.dev"        # the Bud website (checkout + "has this Steam ID paid?")
 PRICE_TEXT = "$5 once"                         # shown in Discord / team chat; the website has the real price
 FREE_COMMANDS = {"help", "pop", "time", "premium", "update"}   # /update stays free so everyone gets fixes
@@ -105,6 +109,8 @@ def _sig(sid: str, until: int) -> str:
 
 def cached_active(cfg: dict) -> bool:
     """True if Premium was confirmed recently for this Steam account (no network). Used at startup and by watchdog.py."""
+    if not ENABLED:
+        return True
     sid = steam_id(cfg)
     st = cfg.get("premium") or {}
     try:
@@ -120,7 +126,7 @@ class Premium:
     def __init__(self, cfg: dict, save) -> None:
         self.cfg = cfg
         self._save = save
-        self.active = cached_active(cfg)
+        self.active = cached_active(cfg)          # always True while Premium is switched off (ENABLED = False)
         self.last: Check | None = None
         self.checked_at = 0.0
         self.fast_until = 0.0
@@ -133,10 +139,13 @@ class Premium:
 
     def watch(self) -> None:
         """Someone is looking at the buy link: check often for a while so Premium turns on right after paying."""
-        if not self.active:
+        if ENABLED and not self.active:
             self.fast_until = time.time() + FAST_FOR
 
     async def check(self) -> Check:
+        if not ENABLED:
+            self.active, self.last, self.checked_at = True, Check(True, "Bud is free: everything is unlocked."), time.time()
+            return self.last
         async with self._lock:
             sid = steam_id(self.cfg)
             self._sid = sid
@@ -169,6 +178,8 @@ class Premium:
         return since >= (RECHECK_PREMIUM if self.active else RECHECK_FREE)
 
     async def loop(self, on_change) -> None:
+        if not ENABLED:
+            return
         while True:
             await asyncio.sleep(10)
             try:

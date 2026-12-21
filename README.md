@@ -1,43 +1,35 @@
 # Bud — a Rust+ bot for your team
 
-[![Bud Premium](docs/bud-premium-cover.png)](https://bud-premium.logan-atkins19.workers.dev)
+![Bud](docs/bud-cover.png)
 
 A self-hosted [Rust+](https://rust.facepunch.com/companion) companion bot. It runs on your own PC, sits in your
 team chat and your Discord, and gives you raid alarm pings, smart switch control, a live status panel, camera
 snapshots, timers and more.
 
-**Free version:** the basics, free forever. **Bud Premium:** everything, for a one-time $5. No subscription.
-
-### ⭐ [Get Bud Premium](https://bud-premium.logan-atkins19.workers.dev)
+**Free:** every feature, no account or payment needed.
 
 📺 **Video guide:** [How to install and use Bud](https://youtu.be/8-s49CkWsYg) (3 minutes)
 
 > Unofficial. Not affiliated with Facepunch Studios. It only uses the official Rust+ companion API
 > (the same one the Rust+ phone app uses), so it doesn't touch the game client.
 
-## Free vs Premium
+## What it does
 
-| | Free | ⭐ Premium |
-|---|:---:|:---:|
-| `!pop` player count and queue | ✅ | ✅ |
-| `!time` in-game time and time until day/night | ✅ | ✅ |
-| `!help` | ✅ | ✅ |
-| Updates from Discord and crash auto-restart | ✅ | ✅ |
-| **Raid alarm pings** in Discord, with up to 3 camera snapshots | | ✅ |
-| **Smart switches** from team chat or Discord buttons | | ✅ |
-| **Storage monitors** and **TC upkeep** | | ✅ |
-| **Live status panel** in Discord with buttons (switches, cameras, alarms, timers, team, settings) | | ✅ |
-| **`/camera`** snapshots from CCTV, PTZ cameras, drones and turrets (plus optional AI style) | | ✅ |
-| **Team alerts**: logins, logouts and deaths | | ✅ |
-| `!team`, `!afk`, `!events`, `!wipe`, `!leader` | | ✅ |
-| **Timers** announced in chat (`!timer 1h30m raid`) | | ✅ |
-| **Night warning** about a minute before night and day | | ✅ |
-| **Map** image in Discord | | ✅ |
-| Team chat ↔ Discord relay | | ✅ |
-| **Bot down DMs** if it loses the server or crashes | | ✅ |
-| More than one paired server (`!servers`, `!server`) | | ✅ |
-
-Premium is a one-time purchase of **$5**, paid with PayPal or a card on the [Bud website](https://bud-premium.logan-atkins19.workers.dev). Pay once, yours forever.
+- `!pop` player count and queue, `!time` in-game time and time until day/night
+- **Raid alarm pings** in Discord, with up to 3 camera snapshots
+- **Smart switches** from team chat or Discord buttons
+- **Storage monitors** and **TC upkeep**
+- **Live status panel** in Discord with buttons (switches, cameras, alarms, timers, team, settings)
+- **`/camera`** snapshots from CCTV, PTZ cameras, drones and turrets (plus optional AI style)
+- **Team alerts**: logins, logouts and deaths
+- `!team`, `!afk`, `!events`, `!wipe`, `!leader`
+- **Timers** announced in chat (`!timer 1h30m raid`)
+- **Night warning** about a minute before night and day
+- **Map** image in Discord
+- Team chat ↔ Discord relay
+- **Bot down DMs** if it loses the server or crashes
+- More than one paired server (`!servers`, `!server`)
+- Updates from Discord and crash auto-restart
 
 ## Setup guide
 
@@ -47,7 +39,7 @@ Premium is a one-time purchase of **$5**, paid with PayPal or a card on the [Bud
 - [Python 3.11+](https://www.python.org/downloads/): tick **"Add python.exe to PATH"** when installing
 - Google Chrome or Microsoft Edge (only for the one-time Steam login)
 - A Steam account that owns Rust
-- A Discord server for the Discord features (optional, but most Premium features post there)
+- A Discord server for the Discord features (optional, but most features post there)
 
 ### Step 1: Install the bot
 
@@ -63,7 +55,7 @@ Prefer watching? Here's the [3-minute video guide](https://youtu.be/8-s49CkWsYg)
 3. Double-click **`Start Bot.bat`**. A window titled "Bud" opens with the log. Keep it open
    (closing it stops the bot).
 4. In Rust: **ESC → Rust+ → Pair with Server**. The bot connects and says hello in team chat.
-5. To pair devices (Premium), hold **E** on a smart switch / smart alarm / storage monitor / camera → **Pair**.
+5. To pair devices, hold **E** on a smart switch / smart alarm / storage monitor / camera → **Pair**.
 
 ### Step 2: Connect Discord (optional)
 
@@ -76,17 +68,8 @@ Prefer watching? Here's the [3-minute video guide](https://youtu.be/8-s49CkWsYg)
 5. Run `.venv\Scripts\python set_discord.py` (token input is hidden) or put both into `config.json` under
    `"discord"`, then restart the bot.
 
-By default Discord only gets replies to commands typed in Discord. With Premium, turn on *Post events* or
+By default Discord only gets replies to commands typed in Discord. Turn on *Post events* or
 *Relay team chat* (⚙️ Settings under `/status`) if you want alerts or team chat copied there too.
-
-### Step 3: Get Premium
-
-1. Type `/premium` in Discord (or `!premium` in team chat) and press **Get Premium**. The Bud website opens
-   with your Steam account already filled in. (Or go to the [Bud website](https://bud-premium.logan-atkins19.workers.dev) and paste your Steam profile
-   link: use the Steam account Bud logged in with.)
-2. Pay $5 once with PayPal or a card.
-3. That's it. Bud turns Premium on by itself within a minute and says "Bud Premium is on" in team chat and
-   Discord. No key, no restart.
 
 ### Everyday scripts
 
@@ -113,51 +96,39 @@ chmod +x rustbot.sh
 ~14 days). Needs Python 3.11+ with venv (`sudo apt install python3 python3-venv`). The Steam login opens Chrome
 or Chromium, so on a server with no screen, log in on a desktop PC and copy `config.json` over.
 
-## Premium FAQ
-
-- **How does Bud know I paid?** Premium is tied to the Steam account Bud logged in with. Bud asks the Bud
-  website when it starts and every so often while it runs. Nothing to copy or type.
-- **Is it a subscription?** No. You pay $5 once and Premium is yours forever on that Steam account.
-- **New PC or reinstall?** Log in with the same Steam account and Premium is there.
-- **What if my internet or the Bud website is down?** Premium confirmed in the last 3 days keeps working.
-- **Entered the wrong Steam account?** [Open an issue](https://github.com/logan301/RustBot/issues) with your
-  PayPal receipt and we'll move it.
-
 ## Commands
 
 Type them in team chat with the prefix (`!` by default) or in the Discord channel.
-`!help <command>` / `/help <command>` explains any command. ⭐ = Premium.
+`!help <command>` / `/help <command>` explains any command.
 
 | Command | Description |
 |---|---|
 | `help [command]` | List commands or explain one |
 | `pop` | Player count and queue |
 | `time` | In-game time and real time until day/night |
-| `premium` | Shows whether this bot has Premium |
-| ⭐ `wipe` | Time since the last wipe |
-| ⭐ `team` / `online` | Teammates: online, alive, grid, leader |
-| ⭐ `afk` | Teammates who haven't moved for 5+ minutes |
-| ⭐ `events` | Last 5 events (logins, deaths, alarms) |
-| ⭐ `sw <name> [on\|off]` | Toggle a smart switch (partial names work) |
-| ⭐ `switches` / `alarms` / `monitors` / `entities` | List paired devices |
-| ⭐ `sm <name>` | Storage monitor contents (+ upkeep on a TC) |
-| ⭐ `upkeep` | Upkeep time on every monitored TC |
-| ⭐ `leader` | Make yourself team leader (the bot's account must be leader) |
-| ⭐ `rename <id> <name>` | Rename a paired device |
-| ⭐ `servers` / `server <n>` | List / switch paired servers |
-| ⭐ `timer <time> [label]` / `timers` | Countdown timers announced in chat, e.g. `!timer 1h30m raid` |
-| ⭐ `map` | Server map image (Discord only) |
-| ⭐ `/alarm` | Discord panel: who gets pinged when a raid alarm goes off, and which cameras (max 3) to snapshot |
-| ⭐ `/status` | Pinned status message (pop, day/night, wipe, team online, recent events) that updates every minute, with buttons for Switches, Cameras, Alarms, Timers, Team and Settings. `/status remove` deletes it |
-| ⭐ `/camera <id> [style]` | Camera snapshot (see below) |
-| `/premium` | See what Premium unlocks and get it |
+| `wipe` | Time since the last wipe |
+| `team` / `online` | Teammates: online, alive, grid, leader |
+| `afk` | Teammates who haven't moved for 5+ minutes |
+| `events` | Last 5 events (logins, deaths, alarms) |
+| `sw <name> [on\|off]` | Toggle a smart switch (partial names work) |
+| `switches` / `alarms` / `monitors` / `entities` | List paired devices |
+| `sm <name>` | Storage monitor contents (+ upkeep on a TC) |
+| `upkeep` | Upkeep time on every monitored TC |
+| `leader` | Make yourself team leader (the bot's account must be leader) |
+| `rename <id> <name>` | Rename a paired device |
+| `servers` / `server <n>` | List / switch paired servers |
+| `timer <time> [label]` / `timers` | Countdown timers announced in chat, e.g. `!timer 1h30m raid` |
+| `map` | Server map image (Discord only) |
+| `/alarm` | Discord panel: who gets pinged when a raid alarm goes off, and which cameras (max 3) to snapshot |
+| `/status` | Pinned status message (pop, day/night, wipe, team online, recent events) that updates every minute, with buttons for Switches, Cameras, Alarms, Timers, Team and Settings. `/status remove` deletes it |
+| `/camera <id> [style]` | Camera snapshot (see below) |
 | `/update` | Check GitHub for a newer Bud and install it (owner or server admin) |
 
-The **night warning** (⭐) is automatic. Turn it off, or also post it in Discord, with ⚙️ Settings under
+The **night warning** is automatic. Turn it off, or also post it in Discord, with ⚙️ Settings under
 `/status` (*Night warning* / *Night warning in Discord*) or `notify.night_warning` /
 `notify.night_warning_discord` in `config.json`.
 
-**Bot down DMs** (⭐) go to whoever owns the Discord bot application (or the user ids in `down_alerts.users`).
+**Bot down DMs** go to whoever owns the Discord bot application (or the user ids in `down_alerts.users`).
 Turn them off with ⚙️ Settings → *Bot down DMs*. `Start Bot.bat` runs the bot through `watchdog.py`, which
 restarts it after a crash (it gives up after 5 crashes in 10 minutes). Nothing can alert you if the whole PC
 is off.
@@ -172,7 +143,7 @@ Patrol Helicopter, Chinook/oil rig, Travelling Vendor) to every Rust+ app and bo
 were already removed in 2023. So Bud has no shop search or event alerts. No Rust+ bot can offer them
 without reading the game client, which can get you banned.
 
-## Cameras (⭐)
+## Cameras
 
 Set a camera's ID in game (hold **E** on it), then use `/camera <id>` in Discord.
 
@@ -181,7 +152,7 @@ Set a camera's ID in game (hold **E** on it), then use `/camera <id>` in Discord
 - Facepunch doesn't allow extensive automation of cameras through Rust+, so Bud only looks at cameras
   when you ask (`/camera`) or when a raid alarm goes off (max 3 cameras, with the alarm cooldown).
 - The picture is rebuilt from Rust+'s low-resolution depth data. It's not a real screenshot.
-  With **Rust+ premium** (Facepunch's, separate from Bud Premium) the bot also gets the objects in view, so
+  With **Rust+ premium** (Facepunch's) the bot also gets the objects in view, so
   walls/foundations are drawn with their real building grade, and each player's pose and clothing is listed.
 
 ### `style:ai` (optional, free AI)
@@ -222,6 +193,5 @@ decoder ported from [RustPlusApi](https://github.com/HandyS11/RustPlusApi) (MIT)
 
 ## License
 
-Bud is free to download and use, and Premium is a one-time purchase. You may not remove the Premium check
-or share copies. See [LICENSE](LICENSE) for the full terms. Versions released before Bud Premium stay under the MIT
-license they were released with.
+Bud is free to download and use. You may not share copies of it outside a GitHub fork. See [LICENSE](LICENSE)
+for the full terms. Versions released before the Bud name stay under the MIT license they were released with.

@@ -74,6 +74,9 @@ COMMAND_HELP: dict[str, tuple[str, str]] = {
                "Run it again to move it to the bottom; /status remove deletes it."),
 }
 HELP_ALIASES = {"online": "team", "switch": "sw", "storage": "sm"}
+if not P.ENABLED:                     # everything is free: no "premium" command
+    COMMAND_HELP.pop("premium")
+
 # typed commands that need Bud Premium (the free version has help, pop, time and premium)
 PREMIUM_COMMANDS = {"wipe", "team", "online", "afk", "events", "sw", "switch", "switches", "alarms", "monitors",
                     "entities", "sm", "storage", "upkeep", "leader", "rename", "servers", "server", "timer",
@@ -878,7 +881,7 @@ class Bot:
         p = self.cfg["prefix"]
         if cmd == "help":
             return help_text(args[0] if args else None, p, self.is_premium)
-        if cmd == "premium":
+        if cmd == "premium" and P.ENABLED:
             if self.is_premium:
                 return ["Bud Premium is active - everything is unlocked."]
             self.premium.watch()
@@ -1210,12 +1213,14 @@ class Bot:
                 note = f"Posted, but pinning failed: {e}"
             await interaction.followup.send(f"{note} It updates every minute.", ephemeral=True)
 
-        @tree.command(name="premium", description="Bud Premium: see what it unlocks and get it")
         async def slash_premium(interaction: discord.Interaction):
             from premium_ui import PremiumView, premium_embed
             self.premium.watch()
             await interaction.response.send_message(embed=premium_embed(self), view=PremiumView(self),
                                                     ephemeral=True)
+
+        if P.ENABLED:                      # no /premium while everything is free
+            tree.command(name="premium", description="Bud Premium: see what it unlocks and get it")(slash_premium)
 
         import update_ui
         update_ui.register(self, tree)              # /update
@@ -1287,8 +1292,11 @@ class Bot:
             await asyncio.wait_for(self.premium.check(), 20)
         except Exception as e:
             log.warning("premium check failed: %s", e)
-        log.info("Running the %s", "PREMIUM version" if self.is_premium else
-                 f"FREE version (!help !pop !time) - get Premium: {P.buy_url(self.cfg)}")
+        if not P.ENABLED:
+            log.info("Bud is free: every feature is unlocked")
+        else:
+            log.info("Running the %s", "PREMIUM version" if self.is_premium else
+                     f"FREE version (!help !pop !time) - get Premium: {P.buy_url(self.cfg)}")
         self._premium_task = asyncio.create_task(self.premium.loop(self.on_premium_change))
         await self.start_discord()
         self._down_task = asyncio.create_task(self.down_alert_loop())
