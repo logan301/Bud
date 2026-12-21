@@ -16,11 +16,12 @@ venv/
 *.log
 
 # --- your own reference screenshots (Rust art belongs to Facepunch) ---
-references/*
-!references/README.md
+app/references/*
+!app/references/README.md
+references/
 
 # --- build output ---
-launcher/*.exe
+app/launcher/*.exe
 Start Rust Bot.exe
 Start Bud.exe
 

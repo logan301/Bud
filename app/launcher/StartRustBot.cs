@@ -1,5 +1,5 @@
-// Start Bud.exe - double-click launcher (runs botctl.ps1 start).
-// Put the exe in the bot folder (or one folder below it). Build with build_launcher.ps1.
+// Start Bud.exe - double-click launcher (runs app\botctl.ps1 start).
+// Put the exe in the Bud folder (build_launcher.ps1 puts it there).
 using System;
 using System.Diagnostics;
 using System.IO;
@@ -10,25 +10,26 @@ using System.Windows.Forms;
 
 static class StartRustBot
 {
-    static string FindBotDir()
+    static string FindScript()
     {
         string here = AppDomain.CurrentDomain.BaseDirectory;
         foreach (var dir in new[] { here, Path.Combine(here, "..") })
-            if (File.Exists(Path.Combine(dir, "botctl.ps1"))) return Path.GetFullPath(dir);
+            foreach (var rel in new[] { @"app\botctl.ps1", "botctl.ps1" })
+                if (File.Exists(Path.Combine(dir, rel))) return Path.GetFullPath(Path.Combine(dir, rel));
         return null;
     }
 
     [STAThread]
     static void Main()
     {
-        string BotDir = FindBotDir();
-        if (BotDir == null)
+        string script = FindScript();
+        if (script == null)
         {
-            MessageBox.Show("Can't find botctl.ps1.\n\nPut this exe inside the bot folder.",
+            MessageBox.Show("Can't find app\\botctl.ps1.\n\nPut this exe in the Bud folder.",
                 "Bud", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return;
         }
-        string script = Path.Combine(BotDir, "botctl.ps1");
+        string BotDir = Path.GetDirectoryName(script);
 
         var psi = new ProcessStartInfo("powershell.exe",
             "-NoProfile -ExecutionPolicy Bypass -File \"" + script + "\" start")

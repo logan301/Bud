@@ -9,7 +9,8 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, ROOT)
+APP = os.path.join(ROOT, "app")
+sys.path.insert(0, APP)
 from fcm import EXPO_PROJECT_ID, GCM_SENDER_ID, GMS_APP_ID  # noqa: E402  public Rust+ app constants
 
 PRIVATE_FILES = ("config.json", "last_push.json")
@@ -34,11 +35,12 @@ def collect(o, out):
 def main() -> int:
     secrets: set[str] = set()
     for f in PRIVATE_FILES:
-        try:
-            with open(os.path.join(ROOT, f), encoding="utf-8") as fh:
-                collect(json.load(fh), secrets)
-        except (OSError, ValueError):
-            pass
+        for folder in (APP, ROOT):          # app/ now; the main folder before the app folder existed
+            try:
+                with open(os.path.join(folder, f), encoding="utf-8") as fh:
+                    collect(json.load(fh), secrets)
+            except (OSError, ValueError):
+                pass
     secrets -= {str(GCM_SENDER_ID), str(GMS_APP_ID), str(EXPO_PROJECT_ID)}
     secrets = {s for s in secrets if " " not in s and not s.startswith("@cf/")}
     staged = subprocess.run(["git", "diff", "--cached", "--name-only", "-z", "--diff-filter=ACMR"],
@@ -46,7 +48,7 @@ def main() -> int:
     problems = []
     for f in filter(None, staged):
         name = os.path.basename(f)
-        if name in NEVER_COMMIT or (f.startswith("references/") and name != "README.md"):
+        if name in NEVER_COMMIT or ("references/" in f and name != "README.md"):
             problems.append(f"{f}: private file")
             continue
         try:

@@ -11,6 +11,7 @@ import subprocess
 import sys
 import time
 
+import old_layout  # noqa: F401  first: moves settings from older installs into app/ before they're read
 import premium
 from config import load_config
 from down_alerts import dm_sync as _dm_sync

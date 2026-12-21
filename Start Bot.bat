@@ -1,4 +1,4 @@
 @echo off
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0botctl.ps1" start
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0app\botctl.ps1" start
 echo.
 pause

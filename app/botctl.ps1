@@ -1,17 +1,25 @@
-# Bud control: start | stop | restart | status | login
+# Bud control: start | stop | restart | status | login   (the .bat files in the main folder run this)
 param([Parameter(Mandatory = $true)][ValidateSet('start', 'stop', 'restart', 'status', 'login')][string]$Action)
 
-$BotDir = $PSScriptRoot
+$BotDir = $PSScriptRoot                               # the app folder
+$MainDir = Split-Path $BotDir -Parent
 $PidFile = Join-Path $BotDir 'bot.pid'
 $Python = Join-Path $BotDir '.venv\Scripts\python.exe'
+if (-not (Test-Path $Python)) {                       # installs from before the app folder have .venv in the main folder
+    $OldPython = Join-Path $MainDir '.venv\Scripts\python.exe'
+    if (Test-Path $OldPython) { $Python = $OldPython }
+}
 
 function Get-BotProcess {
-    if (-not (Test-Path $PidFile)) { return $null }
-    $botPid = (Get-Content $PidFile -ErrorAction SilentlyContinue | Select-Object -First 1)
-    if (-not $botPid) { return $null }
-    $p = Get-Process -Id ([int]$botPid) -ErrorAction SilentlyContinue
-    if ($p -and $p.ProcessName -like 'python*') { return $p }
-    Remove-Item $PidFile -ErrorAction SilentlyContinue   # stale file from a crash
+    # bot.pid is in app; a bot started before the app folder existed wrote it in the main folder
+    foreach ($f in @($PidFile, (Join-Path $MainDir 'bot.pid'))) {
+        if (-not (Test-Path $f)) { continue }
+        $botPid = (Get-Content $f -ErrorAction SilentlyContinue | Select-Object -First 1)
+        if (-not $botPid) { continue }
+        $p = Get-Process -Id ([int]$botPid) -ErrorAction SilentlyContinue
+        if ($p -and $p.ProcessName -like 'python*') { return $p }
+        Remove-Item $f -ErrorAction SilentlyContinue      # stale file from a crash
+    }
     return $null
 }
 
@@ -43,7 +51,7 @@ function Stop-Bot {
         $cur = $parent
     }
     foreach ($id in $chain) { Stop-Process -Id $id -Force -ErrorAction SilentlyContinue }
-    Remove-Item $PidFile -ErrorAction SilentlyContinue
+    Remove-Item $PidFile, (Join-Path $MainDir 'bot.pid') -ErrorAction SilentlyContinue
     Write-Host 'Bot stopped.' -ForegroundColor Green
 }
 

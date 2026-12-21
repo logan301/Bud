@@ -3,8 +3,8 @@
 Checks the GitHub repo (config "update.repo", default logan301/Bud) for a newer commit than the one
 installed. Installing:
   * git checkout  -> `git pull --ff-only`
-  * ZIP install   -> download the new version's ZIP and copy its files over this folder, never touching your
-                     own files (config.json, last_push.json, items.json, .venv, references, ...)
+  * ZIP install   -> download the new version's ZIP and copy its files over the Bud folder, never touching
+                     your own files (config.json, last_push.json, items.json, .venv, references, ...)
 Then reinstalls packages if requirements.txt changed. The bot restarts itself afterwards (exit code 3, which
 watchdog.py treats as "restart now, no crash alert").
 """
@@ -22,13 +22,14 @@ import urllib.request
 import zipfile
 
 log = logging.getLogger("update")
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.abspath(__file__))     # the app folder
+ROOT = os.path.dirname(HERE)                          # the Bud folder (the ZIP / git checkout)
 STATE = os.path.join(HERE, "installed.json")          # {"sha": ...} for ZIP installs (gitignored)
 UA = "Bud-updater"
 RESTART_CODE = 3
-# never overwritten by an update (your settings, logins, downloads and environment)
+# never overwritten by an update, in any folder (your settings, logins, downloads and environment)
 KEEP = {"config.json", "config.json.tmp", "last_push.json", "items.json", "bot.pid", "installed.json", ".env"}
-KEEP_DIRS = {".venv", "venv", ".git", "references", "basebuilder", "__pycache__", "website"}
+KEEP_DIRS = {".venv", "venv", ".git", "references", "basebuilder", "__pycache__", "website", "docs", "tools"}
 
 
 class UpdateError(Exception):
@@ -42,12 +43,12 @@ def _get(url: str, timeout: float = 30) -> bytes:
 
 
 def _git(*args: str) -> str:
-    return subprocess.run(["git", *args], cwd=HERE, capture_output=True, text=True, timeout=120,
+    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, timeout=120,
                           check=True).stdout.strip()
 
 
 def is_git() -> bool:
-    return os.path.isdir(os.path.join(HERE, ".git")) and shutil.which("git") is not None
+    return os.path.isdir(os.path.join(ROOT, ".git")) and shutil.which("git") is not None
 
 
 def local_sha() -> str | None:
@@ -95,13 +96,12 @@ def _copy_tree(src: str, dst: str) -> list[str]:
     changed = []
     for root, dirs, files in os.walk(src):
         rel = os.path.relpath(root, src)
-        top = rel.split(os.sep)[0]
-        if top in KEEP_DIRS:
+        if any(part in KEEP_DIRS for part in rel.split(os.sep)):
             dirs[:] = []
             continue
         for f in files:
             r = os.path.normpath(os.path.join(rel, f))
-            if r in KEEP:
+            if f in KEEP:
                 continue
             s, d = os.path.join(root, f), os.path.join(dst, r)
             with open(s, "rb") as a:
@@ -137,9 +137,9 @@ def install(repo: str, sha: str) -> list[str]:
         with tempfile.TemporaryDirectory() as tmp:
             zipfile.ZipFile(io.BytesIO(data)).extractall(tmp)
             roots = [os.path.join(tmp, d) for d in os.listdir(tmp)]
-            if len(roots) != 1 or not os.path.exists(os.path.join(roots[0], "bot.py")):
+            if len(roots) != 1 or not os.path.exists(os.path.join(roots[0], "app", "bot.py")):
                 raise UpdateError("the download doesn't look like Bud")
-            changed = _copy_tree(roots[0], HERE)
+            changed = _copy_tree(roots[0], ROOT)
         save_sha(sha)
     if _read(os.path.join(HERE, "requirements.txt")) != req_before:
         log.info("requirements.txt changed - installing packages")

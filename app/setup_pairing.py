@@ -22,6 +22,7 @@ from urllib.parse import urlsplit
 import aiohttp
 import websockets
 
+import old_layout  # noqa: F401  first: moves settings from older installs into app/ before they're read
 import fcm
 from config import load_config, save_config
 
@@ -164,7 +165,7 @@ async def main(token: str | None) -> None:
     await fcm.register_with_rustplus(auth, cfg["expo_push_token"])
 
     save_config(cfg)
-    print("\nDone! Now run:  python bot.py")
+    print("\nDone! Now start the bot (Start Bot.bat on Windows, ./rustbot.sh start on Linux).")
     print("Then in Rust press ESC -> Rust+ -> Pair with Server. The bot will pick it up.")
 
 

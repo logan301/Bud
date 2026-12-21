@@ -4,3 +4,10 @@
 *.webp binary
 *.png binary
 *.sh text eol=lf
+
+# Left out of the "Download ZIP" (and the bot's own updates): only for building the GitHub page and website
+.gitattributes export-ignore
+.gitignore export-ignore
+docs export-ignore
+tools export-ignore
+website export-ignore

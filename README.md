@@ -46,8 +46,10 @@ snapshots, timers and more.
 Prefer watching? Here's the [3-minute video guide](https://youtu.be/8-s49CkWsYg).
 
 1. Download this repo (**Code → Download ZIP**) and unzip it somewhere permanent, e.g. `C:\Bud`.
+   Everything you double-click is in that main folder. The bot's own files are in the **`app`** folder, which
+   you don't need to open (the `bot.py` next to it only lets older versions update).
 2. Double-click **`install.bat`**. It:
-   - creates a private Python environment (`.venv`) and installs the packages
+   - creates a private Python environment and installs the packages
    - downloads Rust item names
    - opens a browser window for the **Steam login**. Log in, and when Facepunch shows its
      third-party app warning, read it and click Continue yourself to allow Rust+.
@@ -65,8 +67,8 @@ Prefer watching? Here's the [3-minute video guide](https://youtu.be/8-s49CkWsYg)
    *Send Messages*, *Embed Links*, *Attach Files*, *Read Message History*. Open the URL and add the bot to
    your server.
 4. In Discord, enable **Developer Mode** (Settings → Advanced), right-click your channel → **Copy Channel ID**.
-5. Run `.venv\Scripts\python set_discord.py` (token input is hidden) or put both into `config.json` under
-   `"discord"`, then restart the bot.
+5. In the `app` folder run `.venv\Scripts\python set_discord.py` (token input is hidden), or put both into
+   `app\config.json` under `"discord"`, then restart the bot.
 
 By default Discord only gets replies to commands typed in Discord. Turn on *Post events* or
 *Relay team chat* (⚙️ Settings under `/status`) if you want alerts or team chat copied there too.
@@ -77,11 +79,11 @@ By default Discord only gets replies to commands typed in Discord. Turn on *Post
 |---|---|
 | `Start Bot.bat` | Starts the bot in its own window |
 | `Stop Bot.bat` | Stops it |
-| `Restart Bot.bat` | Restart (after changing `config.json`) |
+| `Restart Bot.bat` | Restart (after changing `app\config.json`) |
 | `Is Bot Running.bat` | Shows if it's running |
 | `Log In Again (every 14 days).bat` | Facepunch's Rust+ login expires after ~14 days. Run this to log in again |
 
-Optional: run `launcher\build_launcher.ps1` to build a double-clickable **Start Bud.exe**.
+Optional: run `app\launcher\build_launcher.ps1` to build a double-clickable **Start Bud.exe**.
 
 ### Linux
 
@@ -94,7 +96,7 @@ chmod +x rustbot.sh
 
 `./rustbot.sh stop | restart | status | log | login | discord` do what they say (`login` every
 ~14 days). Needs Python 3.11+ with venv (`sudo apt install python3 python3-venv`). The Steam login opens Chrome
-or Chromium, so on a server with no screen, log in on a desktop PC and copy `config.json` over.
+or Chromium, so on a server with no screen, log in on a desktop PC and copy `app/config.json` over.
 
 ## Commands
 
@@ -126,7 +128,7 @@ Type them in team chat with the prefix (`!` by default) or in the Discord channe
 
 The **night warning** is automatic. Turn it off, or also post it in Discord, with ⚙️ Settings under
 `/status` (*Night warning* / *Night warning in Discord*) or `notify.night_warning` /
-`notify.night_warning_discord` in `config.json`.
+`notify.night_warning_discord` in `app\config.json`.
 
 **Bot down DMs** go to whoever owns the Discord bot application (or the user ids in `down_alerts.users`).
 Turn them off with ⚙️ Settings → *Bot down DMs*. `Start Bot.bat` runs the bot through `watchdog.py`, which
@@ -164,16 +166,17 @@ keeping the layout. It can invent details, so the accurate view is always shown 
 1. Create a free account at <https://dash.cloudflare.com/sign-up>.
 2. Dashboard → **Workers AI** → **Use REST API**: copy the **Account ID** and click
    **Create a Workers AI API Token**.
-3. Put both into `config.json` → `"cloudflare": {"account_id": "...", "api_token": "..."}`.
+3. Put both into `app\config.json` → `"cloudflare": {"account_id": "...", "api_token": "..."}`.
 
 Alternative: Google Gemini (`"gemini": {"api_key": "..."}`). Needs billing enabled for image generation.
 
-Optional: put your own Rust screenshots in `references/` to help the AI (see `references/README.md`).
+Optional: put your own Rust screenshots in `app\references\` to help the AI (see `app\references\README.md`).
 
 ## Configuration
 
-`config.json` is created on first run (see `config.example.json` for every option). The bot reads it at
-start, so restart after editing. **Never share `config.json` or `last_push.json`**. They contain your Rust+,
+Your settings are in **`app\config.json`**, created on first run (see `app\config.example.json` for every
+option). The bot reads it at start, so restart after editing. Installs from before the `app` folder move their
+settings there by themselves. **Never share `config.json` or `last_push.json`**. They contain your Rust+,
 Discord and AI tokens.
 
 ## Play fair
@@ -189,7 +192,7 @@ Written with [Claude Code](https://claude.com/claude-code), Anthropic's AI codin
 Built on the Rust+ protocol from [rustplus.js](https://github.com/liamcottle/rustplus.js) (MIT); camera
 decoder ported from [RustPlusApi](https://github.com/HandyS11/RustPlusApi) (MIT). Item names from
 [rustplusplus](https://github.com/alexemanuelol/rustplusplus) (downloaded at install). See
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+[THIRD_PARTY_NOTICES.md](app/THIRD_PARTY_NOTICES.md).
 
 ## License
 

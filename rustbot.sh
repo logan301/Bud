@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
 # Bud for Linux: ./rustbot.sh install | start | stop | restart | status | log | login | discord
-# Runs the bot in the background through watchdog.py (restarts it after a crash). Log: rustbot.log
+# Runs the bot in the background through app/watchdog.py (restarts it after a crash). Log: app/rustbot.log
 set -u
-cd "$(dirname "$(readlink -f "$0")")" || exit 1
+cd "$(dirname "$(readlink -f "$0")")/app" || exit 1
 
 PY=".venv/bin/python"
+[ -x "$PY" ] || [ ! -x ../.venv/bin/python ] || PY="../.venv/bin/python"   # installs from before the app folder
 LOG="rustbot.log"
+[ -f "$LOG" ] || [ ! -f ../rustbot.log ] || LOG="../rustbot.log"
 WPID="watchdog.pid"
+[ -f "$WPID" ] || [ ! -f ../watchdog.pid ] || WPID="../watchdog.pid"      # a bot started before the app folder
 
 green() { printf '\033[32m%s\033[0m\n' "$*"; }
 yellow() { printf '\033[33m%s\033[0m\n' "$*"; }
@@ -46,7 +49,7 @@ do_install() {
     echo
     echo "=== Steam login ==="
     echo "A Chrome/Chromium window opens. Log in with Steam and allow Rust+."
-    echo "(No screen on this machine? Log in on a PC with a desktop and copy config.json here.)"
+    echo "(No screen on this machine? Log in on a PC with a desktop and copy its app/config.json into app/ here.)"
     "$PY" setup_pairing.py || yellow "Login didn't finish - run ./rustbot.sh login to try again."
     echo
     read -r -p "Set up the Discord bot now? (y/n): " a
@@ -76,17 +79,19 @@ do_stop() {
     if ! running; then
         yellow "The bot is not running."
         rm -f "$WPID"
+        WPID="watchdog.pid"; LOG="rustbot.log"
         return
     fi
     kill "$(cat "$WPID")" 2>/dev/null                       # watchdog first, so it doesn't restart the bot
-    [ -f bot.pid ] && kill "$(cat bot.pid)" 2>/dev/null
+    for f in bot.pid ../bot.pid; do [ -f "$f" ] && kill "$(cat "$f")" 2>/dev/null; done
     for _ in 1 2 3 4 5 6 7 8 9 10; do
         running || break
         sleep 0.5
     done
     running && kill -9 "$(cat "$WPID")" 2>/dev/null
-    [ -f bot.pid ] && kill -9 "$(cat bot.pid)" 2>/dev/null
-    rm -f "$WPID" bot.pid
+    for f in bot.pid ../bot.pid; do [ -f "$f" ] && kill -9 "$(cat "$f")" 2>/dev/null; done
+    rm -f "$WPID" bot.pid ../bot.pid
+    WPID="watchdog.pid"; LOG="rustbot.log"
     green "Bot stopped."
 }
 

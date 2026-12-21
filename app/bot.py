@@ -11,6 +11,7 @@ import math
 import time
 from collections import deque
 
+import old_layout  # noqa: F401  first: moves settings from older installs into app/ before they're read
 import fcm
 import helpers as H
 import premium as P
@@ -1312,6 +1313,8 @@ if __name__ == "__main__":
     pid_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "bot.pid")
     with open(pid_file, "w") as f:   # lets "Stop Bot" find exactly this process
         f.write(str(os.getpid()))
+    if old_layout.TIDIED:
+        log.info("Moved to the new folder layout: %s", "; ".join(old_layout.TIDIED))
     try:
         asyncio.run(Bot().run())
     except KeyboardInterrupt:
