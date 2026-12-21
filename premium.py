@@ -28,7 +28,7 @@ from dataclasses import dataclass
 log = logging.getLogger("premium")
 
 ENABLED = False                                # False = every feature is free (Premium switched off)
-SITE = "https://bud-premium.logan-atkins19.workers.dev"        # the Bud website (checkout + "has this Steam ID paid?")
+SITE = "https://bud-premium.budbot.workers.dev"        # the Bud website (checkout + "has this Steam ID paid?")
 PRICE_TEXT = "$5 once"                         # shown in Discord / team chat; the website has the real price
 FREE_COMMANDS = {"help", "pop", "time", "premium", "update"}   # /update stays free so everyone gets fixes
 RECHECK_PREMIUM = 6 * 3600
