@@ -3,289 +3,408 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bud Premium: the Rust+ bot for your team</title>
-<meta name="description" content="Raid alarm pings, smart switches, cameras and a live Discord panel for your Rust team. Pay with PayPal and Bud unlocks itself.">
-<meta property="og:title" content="Bud Premium">
-<meta property="og:description" content="Raid alarm pings, smart switches, cameras and a live Discord panel for your Rust team.">
+<title>Bud: a free Rust+ bot for your team</title>
+<meta name="description" content="Bud is a free Rust+ bot that lives in your team chat and your Discord. Raid alarm pings, smart switches, cameras, upkeep and more. Runs on your own PC.">
+<meta property="og:title" content="Bud: the teammate who never logs off">
+<meta property="og:description" content="A free Rust+ bot for your team chat and Discord. Runs on your own PC.">
 <meta property="og:image" content="/cover.png">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23121212'/><text x='9' y='47' font-family='Arial Black,Arial' font-weight='900' font-size='40' fill='%23F3EDE6'>B</text><circle cx='49' cy='43' r='6' fill='%23CE422B'/></svg>">
+<meta name="theme-color" content="#B8B3A8">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='10' fill='%23F2B21B'/><text x='32' y='47' text-anchor='middle' font-family='Arial Black,Arial' font-weight='900' font-size='42' fill='%23191B1A'>B</text></svg>">
+<link rel="preload" href="/fonts/stencil-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-:root{--bg:#121212;--panel:#1b1c1f;--line:#2b2d31;--text:#EDE6DD;--muted:#a49b92;--rust:#CE422B;--rust2:#e0583f;--ok:#3BA55D;--bad:#ED4245}
-*{box-sizing:border-box;margin:0;padding:0}
-html{background:var(--bg)}
-body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);line-height:1.5;
-  background:radial-gradient(900px 600px at 10% 0%,rgba(206,66,43,.20),transparent 60%),
-             linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px) 0 0/64px 64px,
-             linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px) 0 0/64px 64px,var(--bg);min-height:100vh}
-a{color:var(--rust2)}
-.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
-header{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
-.logo{font-family:"Inter Display",Inter,sans-serif;font-weight:900;font-size:30px;letter-spacing:-.03em;color:#F3EDE6;text-decoration:none}
-.logo span{color:var(--rust)}
-header nav a{color:var(--muted);text-decoration:none;margin-left:22px;font-weight:500}
-header nav a:hover{color:var(--text)}
-.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:start;padding:40px 0 64px}
-.kicker{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:#CE6A55}
-h1{font-family:"Inter Display",Inter,sans-serif;font-weight:900;font-size:76px;line-height:.98;letter-spacing:-.035em;margin:14px 0 18px;color:#F3EDE6}
-h1 em{font-style:normal;color:var(--rust)}
-.lead{font-size:20px;color:#cfc6bc;max-width:520px}
-.perks{list-style:none;margin:28px 0 0;display:grid;gap:12px}
-.perks li{display:flex;gap:12px;align-items:flex-start;font-size:17px}
-.perks svg{flex:none;margin-top:3px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
-.price{display:flex;align-items:baseline;gap:8px}
-.price b{font-family:"Inter Display",Inter,sans-serif;font-size:48px;font-weight:900;letter-spacing:-.03em}
-.price b i{font-style:normal}
-.price span{color:var(--muted)}
-.sub{color:var(--muted);font-size:14px;margin-top:2px}
-.step{margin-top:24px}
-.step h3{font-size:15px;font-weight:700;margin-bottom:8px;display:flex;gap:10px;align-items:center}
-.num{width:24px;height:24px;border-radius:50%;background:var(--rust);color:#fff;font-size:13px;display:inline-flex;align-items:center;justify-content:center}
-.row{display:flex;gap:8px}
-input{flex:1;background:#121316;border:1px solid var(--line);border-radius:10px;padding:13px 14px;color:var(--text);font-size:15px;outline:none;min-width:0}
-input:focus{border-color:var(--rust)}
-button{background:var(--rust);color:#fff;border:0;border-radius:10px;padding:0 18px;font-weight:700;font-size:15px;cursor:pointer}
-button:hover{background:var(--rust2)}
-button.ghost{background:transparent;color:var(--muted);padding:0;font-weight:500;text-decoration:underline}
-.hint{font-size:13px;color:var(--muted);margin-top:8px}
-.err{color:var(--bad);font-size:14px;margin-top:8px;display:none}
-.who{display:none;align-items:center;gap:12px;background:#121316;border:1px solid var(--line);border-radius:12px;padding:12px}
-.who img{width:44px;height:44px;border-radius:8px;background:#2b2d31}
-.who b{display:block}
-.who small{color:var(--muted);font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px}
-.who .ghost{margin-left:auto;height:auto}
-.badge{display:inline-block;font-size:12px;font-weight:700;color:#9fe3b4;background:rgba(59,165,93,.15);border-radius:6px;padding:2px 7px;margin-left:6px}
-#paypal{margin-top:6px;min-height:50px}
-.locked{border:1px dashed var(--line);border-radius:12px;padding:16px;color:var(--muted);font-size:14px;text-align:center}
-.done{display:none;text-align:center;padding:8px 0}
-.done h2{font-family:"Inter Display",Inter,sans-serif;font-size:30px;margin:10px 0 6px}
-.done p{color:#cfc6bc}
-.fine{font-size:12px;color:var(--muted);margin-top:16px}
-section{padding:56px 0;border-top:1px solid var(--line)}
-section h2.title{font-family:"Inter Display",Inter,sans-serif;font-size:36px;letter-spacing:-.02em;margin-bottom:24px}
-table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-th,td{padding:13px 18px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}
-th{color:var(--muted);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.06em}
-td.c,th.c{text-align:center;width:110px}
-tr:last-child td{border-bottom:0}
-.yes{color:var(--ok);font-weight:800}
-.faq{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.faq div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
-.faq h3{font-size:16px;margin-bottom:6px}
-.faq p{color:#cfc6bc;font-size:15px}
-.status{display:flex;gap:8px;max-width:560px}
-#statusOut{margin-top:12px;font-size:15px}
-footer{padding:36px 0 48px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
-@media (max-width:900px){.hero{grid-template-columns:1fr}h1{font-size:54px}.faq{grid-template-columns:1fr}}
-@media (max-width:600px){header nav a:not(:last-child){display:none}h1{font-size:46px}.card{padding:22px}td.c,th.c{width:70px}th,td{padding:11px 12px}}
+@font-face{font-family:"Stencil";src:url(/fonts/stencil-800.woff2) format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:"Stencil";src:url(/fonts/stencil-900.woff2) format("woff2");font-weight:900;font-display:swap}
+@font-face{font-family:"Barlow";src:url(/fonts/barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Barlow";src:url(/fonts/barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Barlow";src:url(/fonts/barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Barlow";src:url(/fonts/barlow-700.woff2) format("woff2");font-weight:700;font-display:swap}
+
+:root{
+  --wall:#B8B3A8;      /* poured concrete */
+  --ink:#191B1A;       /* paint */
+  --ink-2:#43433D;     /* weathered paint, secondary text */
+  --rust:#6A3018;      /* oxidised sheet metal: links */
+  --hazard:#F2B21B;    /* the one call to action */
+  --glass:rgba(17,19,18,.92);
+  --chat:#ECE8E0;
+  --team:#9BD46A;
+  --on:#43C463;
+  --alarm:#E5483A;
+  --display:"Stencil","Arial Narrow",Impact,sans-serif;
+  --body:"Barlow",ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html{background:var(--wall);scroll-behavior:smooth}
+body{
+  font-family:var(--body);font-size:18px;line-height:1.55;color:var(--ink);
+  -webkit-font-smoothing:antialiased;min-height:100vh;
+  /* concrete grain */
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E") 0 0/220px 220px,var(--wall);
+}
+/* the top of the page is a poured wall: formwork seams and their tie holes */
+.wall{
+  background:
+    radial-gradient(circle at 60px 60px,rgba(25,27,26,.17) 0 4px,rgba(255,255,255,.24) 4.6px 5.6px,transparent 6.2px),
+    radial-gradient(circle at 420px 60px,rgba(25,27,26,.17) 0 4px,rgba(255,255,255,.24) 4.6px 5.6px,transparent 6.2px),
+    radial-gradient(circle at 60px 220px,rgba(25,27,26,.17) 0 4px,rgba(255,255,255,.24) 4.6px 5.6px,transparent 6.2px),
+    radial-gradient(circle at 420px 220px,rgba(25,27,26,.17) 0 4px,rgba(255,255,255,.24) 4.6px 5.6px,transparent 6.2px),
+    linear-gradient(90deg,rgba(25,27,26,.07) 1px,transparent 1px),
+    linear-gradient(rgba(25,27,26,.07) 1px,transparent 1px);
+  background-size:480px 280px;background-position:center top;
+}
+.rest{border-top:2px solid rgba(25,27,26,.16);background:inherit;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E") 0 0/220px 220px,var(--wall)}
+a{color:var(--rust);text-underline-offset:3px;text-decoration-thickness:1.5px}
+a:hover{color:var(--ink)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:2px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 32px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* header */
+header{display:flex;align-items:center;justify-content:space-between;padding:26px 0}
+.mark{font-family:var(--display);font-weight:900;font-size:40px;line-height:1;color:var(--ink);text-decoration:none;letter-spacing:.01em}
+nav a{color:var(--ink);text-decoration:none;font-weight:600;margin-left:28px}
+nav a:hover{text-decoration:underline}
+
+/* hero: the wall, with the team chat as a HUD on top of it */
+.hero{padding:28px 0 104px}
+h1{font-family:var(--display);font-weight:900;font-size:clamp(60px,9.4vw,136px);line-height:.86;letter-spacing:-.005em}
+h1 span{display:block}
+.hero-grid{display:grid;grid-template-columns:5fr 7fr;gap:56px;align-items:start;margin-top:44px}
+.lead{font-size:22px;line-height:1.5;font-weight:500;max-width:30em;color:var(--ink)}
+.get{margin-top:32px}
+.btn{display:inline-block;background:var(--hazard);color:var(--ink);font-weight:700;font-size:20px;text-decoration:none;padding:17px 30px 16px;border-radius:4px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}
+.btn:hover{background:#FFC233;color:var(--ink)}
+.get p{margin-top:14px;font-size:16px;color:var(--ink-2)}
+.get p a{font-weight:600}
+
+/* team chat demo */
+.demo{margin-top:-150px}
+.chat{background:var(--glass);border-radius:6px;color:var(--chat);box-shadow:0 30px 60px -20px rgba(25,27,26,.55);overflow:hidden}
+.log{height:290px;padding:18px 20px 10px;display:flex;flex-direction:column;justify-content:flex-end;gap:5px;overflow:hidden;font-size:17px;line-height:1.4;font-weight:500}
+.log p{animation:in .25s ease-out}
+.log .t{color:#8E8A83;font-weight:600}
+.log b{color:var(--team);font-weight:600}
+.log .bot{color:#A9A49B}
+.log .on{color:var(--on);font-weight:700}
+.log .off{color:#C9C4BB;font-weight:700}
+.log .alarm{background:rgba(229,72,58,.16);box-shadow:inset 3px 0 0 var(--alarm);margin:2px -20px;padding:4px 20px 4px 20px}
+.log .alarm em{color:#FF8A7E;font-style:normal;font-weight:700}
+.log .ping{color:#B9BBF2}
+.log .hint{color:#8E8A83;font-style:italic}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.say{display:flex;align-items:center;gap:10px;border-top:1px solid rgba(255,255,255,.09);padding:12px 20px;background:rgba(255,255,255,.03)}
+.say span{color:#8E8A83;font-weight:600;font-size:17px}
+.say input{flex:1;min-width:0;background:transparent;border:0;color:var(--chat);font:500 17px var(--body);padding:6px 0;outline:none}
+.say input::placeholder{color:#77736C}
+.say:focus-within{box-shadow:inset 0 0 0 2px var(--hazard)}
+.try{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.try button{font:600 16px var(--body);color:var(--ink);background:rgba(184,179,168,.6);border:1.5px solid rgba(25,27,26,.6);border-radius:4px;padding:7px 13px;cursor:pointer}
+.try button:hover{background:var(--ink);color:var(--wall)}
+.try button.raid{border-color:var(--alarm);color:#8E1F14}
+.try button.raid:hover{background:var(--alarm);color:#fff}
+.demo-note{margin-top:12px;font-size:15px;color:var(--ink-2)}
+
+/* sections */
+section{padding:96px 0;border-top:2px solid rgba(25,27,26,.16)}
+section.first{border-top:0}
+h2{font-family:var(--display);font-weight:800;font-size:clamp(44px,5.4vw,68px);line-height:.95;margin-bottom:44px}
+
+/* what it does: grouped by where it happens */
+.where{display:grid;grid-template-columns:280px 1fr;gap:0 48px}
+.where h3{font-family:var(--display);font-weight:800;font-size:34px;line-height:1;padding-top:26px;border-top:1px solid rgba(25,27,26,.22)}
+.where ul{list-style:none;padding:24px 0 28px;border-top:1px solid rgba(25,27,26,.22);display:grid;grid-template-columns:1fr 1fr;gap:16px 40px}
+.where li{max-width:34em}
+.where li b{font-weight:700}
+.where code,.steps code,.faq code{font:600 .95em var(--body);background:rgba(25,27,26,.1);padding:1px 6px;border-radius:3px}
+
+/* setup: a real sequence, numbered like the paint on a base door */
+.steps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:40px;counter-reset:s}
+.steps li{counter-increment:s}
+.steps li::before{content:counter(s);display:block;font-family:var(--display);font-weight:900;font-size:120px;line-height:.8;margin-bottom:18px;color:var(--ink)}
+.steps h3{font-size:21px;font-weight:700;margin-bottom:6px}
+.steps p{color:var(--ink-2)}
+.after{margin-top:48px;font-size:19px;max-width:44em}
+
+/* questions */
+.faq{display:grid;grid-template-columns:1fr 1fr;gap:36px 64px;max-width:1040px}
+.faq h3{font-size:21px;font-weight:700;margin-bottom:6px}
+.faq p{color:var(--ink-2);max-width:32em}
+
+footer{border-top:2px solid rgba(25,27,26,.16);padding:36px 0 56px;font-size:15px;color:var(--ink-2);display:flex;justify-content:space-between;gap:32px;flex-wrap:wrap}
+footer p{max-width:46em}
+
+@media (max-width:980px){
+  .hero-grid{grid-template-columns:1fr;gap:44px}
+  .demo{margin-top:0}
+  .where{grid-template-columns:1fr}
+  .where h3{border-top:0;padding-top:0}
+  .where ul{grid-template-columns:1fr;margin-top:14px;margin-bottom:28px}
+  .steps{grid-template-columns:1fr 1fr}
+}
+@media (max-width:620px){
+  .wrap{padding:0 20px}
+  h1 span{display:inline}
+  nav a:not(:last-child){display:none}
+  .hero{padding:20px 0 80px}
+  .lead{font-size:20px}
+  .log{height:250px;font-size:16px;padding:14px 16px 8px}
+  .log .alarm{margin:2px -16px;padding:4px 16px}
+  .say{padding:12px 16px}
+  section{padding:72px 0}
+  .steps{grid-template-columns:1fr;gap:28px}
+  .steps li{display:grid;grid-template-columns:56px 1fr;column-gap:14px}
+  .steps li::before{font-size:72px;grid-row:span 2;margin:0}
+  .faq{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .log p{animation:none}
+}
 </style>
 </head>
 <body>
+<div class="wall">
+  <div class="wrap"><header>
+    <a class="mark" href="/" aria-label="Bud home">Bud</a>
+    <nav aria-label="Main">
+      <a href="#what">What it does</a>
+      <a href="#setup">Setup</a>
+      <a href="#questions">Questions</a>
+      <a href="https://github.com/logan301/RustBot">GitHub</a>
+    </nav>
+  </header></div>
+
+  <main>
+    <div class="wrap"><div class="hero">
+      <h1><span>The teammate</span> <span>who never</span> <span>logs off.</span></h1>
+      <div class="hero-grid">
+        <div>
+          <p class="lead">Bud is a free Rust+ bot that lives in your team chat and your Discord. It answers commands, pings you when a raid alarm goes off, and flips your smart switches while you're away from the game.</p>
+          <div class="get">
+            <a class="btn" href="https://github.com/logan301/RustBot/archive/refs/heads/main.zip">Download Bud</a>
+            <p>Free, and it runs on your own PC: Windows 10, 11 or Linux.<br>
+              <a href="https://youtu.be/8-s49CkWsYg">Watch the 3-minute setup video</a></p>
+          </div>
+        </div>
+
+        <div class="demo">
+          <div class="chat">
+            <div class="log" id="log" role="log" aria-live="polite" aria-label="Team chat preview"></div>
+            <form class="say" id="say" autocomplete="off">
+              <span aria-hidden="true">[TEAM]</span>
+              <label class="sr-only" for="cmd">Type a command</label>
+              <input id="cmd" maxlength="60" placeholder="Type a command, like !time" spellcheck="false">
+            </form>
+          </div>
+          <div class="try" aria-label="Try a command">
+            <button type="button" data-cmd="!pop">!pop</button>
+            <button type="button" data-cmd="!time">!time</button>
+            <button type="button" data-cmd="!upkeep">!upkeep</button>
+            <button type="button" id="swBtn" data-cmd="!sw turrets on">!sw turrets on</button>
+            <button type="button" class="raid" id="raidBtn">Set off the raid alarm</button>
+          </div>
+          <p class="demo-note">This is a preview with a made-up server. In the game, Bud answers from your own Rust+ account.</p>
+        </div>
+      </div>
+    </div></div>
+
+    <div class="rest"><div class="wrap">
+
+    <section id="what" class="first">
+      <h2>What Bud does</h2>
+      <div class="where">
+        <h3>In team chat</h3>
+        <ul>
+          <li><b>Answers commands</b> like <code>!pop</code>, <code>!time</code>, <code>!wipe</code> and <code>!team</code>, so nobody has to tab out.</li>
+          <li><b>Flips smart switches</b> by name: <code>!sw turrets on</code>.</li>
+          <li><b>Runs timers</b> for raids, crates and upkeep: <code>!timer 1h30m raid</code>.</li>
+          <li><b>Warns you</b> about a minute before night and day.</li>
+        </ul>
+        <h3>In Discord</h3>
+        <ul>
+          <li><b>Raid alarm pings</b> for the people you pick, with up to three camera snapshots of what set it off.</li>
+          <li><b>A live status message</b> with pop, day or night and who's online, plus buttons for switches, cameras and timers.</li>
+          <li><b>Camera snapshots</b> from CCTV, PTZ cameras, drones and turrets with <code>/camera</code>.</li>
+          <li><b>Team chat in Discord</b>, and Discord messages back in team chat, if you want it.</li>
+        </ul>
+        <h3>While you're away</h3>
+        <ul>
+          <li><b>Logins, logouts and deaths</b> posted as they happen, with where on the map.</li>
+          <li><b>TC upkeep</b> and storage monitor contents on demand.</li>
+          <li><b>A DM if Bud goes down</b>. It restarts itself after a crash.</li>
+          <li><b>More than one server</b>: pair a few and switch with <code>!server</code>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="setup">
+      <h2>Set it up</h2>
+      <ol class="steps">
+        <li>
+          <h3>Install Python</h3>
+          <p>Get Python 3.11 or newer from <a href="https://www.python.org/downloads/">python.org</a>. Tick <b>Add python.exe to PATH</b> while it installs.</p>
+        </li>
+        <li>
+          <h3>Download Bud</h3>
+          <p>Unzip it somewhere it can stay, like <code>C:\Bud</code>.</p>
+        </li>
+        <li>
+          <h3>Run install.bat</h3>
+          <p>It sets everything up and opens Steam's login page. Log in, then allow Rust+ when Facepunch asks.</p>
+        </li>
+        <li>
+          <h3>Start and pair</h3>
+          <p>Double-click <b>Start Bot.bat</b>. In Rust, press Esc, open Rust+ and pick <b>Pair with Server</b>. Bud says hello in team chat.</p>
+        </li>
+      </ol>
+      <p class="after">Discord is optional. The <a href="https://github.com/logan301/RustBot#setup-guide">setup guide</a> walks you through connecting it, or you can <a href="https://youtu.be/8-s49CkWsYg">watch the video</a>.</p>
+    </section>
+
+    <section id="questions">
+      <h2>Questions</h2>
+      <div class="faq">
+        <div><h3>Is Bud really free?</h3><p>Yes. Every feature, with no account and no payment.</p></div>
+        <div><h3>Does it touch the game?</h3><p>No. Bud only uses Rust+, the official companion connection behind Facepunch's phone app. It never reads or changes the game on your PC.</p></div>
+        <div><h3>Does my PC have to stay on?</h3><p>Yes. Bud runs on your PC, so it's online while your PC is. If it loses the server, it can DM you on Discord.</p></div>
+        <div><h3>Does Bud see my Steam password?</h3><p>No. You log in on Steam's own page, and Bud only gets the Rust+ sign-in, the same one the phone app uses.</p></div>
+        <div><h3>Why log in again every two weeks?</h3><p>Facepunch's Rust+ sign-in runs out after about 14 days. Double-click <b>Log In Again</b> and you're set.</p></div>
+        <div><h3>Something not working?</h3><p><a href="https://github.com/logan301/RustBot/issues">Open an issue on GitHub</a> and say what happened.</p></div>
+      </div>
+    </section>
+    </div></div>
+  </main>
+</div>
+
 <div class="wrap">
-  <header>
-    <a class="logo" href="/">Bud<span>.</span></a>
-    <nav><a href="#compare">Free vs Premium</a><a href="#faq">FAQ</a><a href="https://github.com/logan301/RustBot#setup-guide">Setup guide</a></nav>
-  </header>
-
-  <div class="hero">
-    <div>
-      <div class="kicker">The Rust+ bot for your team</div>
-      <h1>Never miss a <em>raid</em> again.</h1>
-      <p class="lead">Bud runs on your PC and sits in your team chat and Discord. Premium unlocks everything, and it turns on by itself the moment you pay.</p>
-      <ul class="perks">
-        <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#CE422B" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l5 5L20 7"/></svg><span><b>Raid alarm pings</b> in Discord, with camera snapshots</span></li>
-        <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#CE422B" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l5 5L20 7"/></svg><span><b>Smart switches</b> from team chat or one tap in Discord</span></li>
-        <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#CE422B" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l5 5L20 7"/></svg><span><b>Live status panel</b>: pop, day/night, who's online</span></li>
-        <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#CE422B" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l5 5L20 7"/></svg><span><b>TC upkeep</b>, storage monitors, timers, team alerts and more</span></li>
-      </ul>
-    </div>
-
-    <div class="card" id="checkout">
-      <div id="buy">
-        <div class="price"><b>$<i id="price">5</i></b><span>one time</span></div>
-        <div class="sub">Pay once, yours forever. No subscription. Card or PayPal.</div>
-
-        <div class="step">
-          <h3><span class="num">1</span> Your Steam account</h3>
-          <div class="row" id="findRow">
-            <input id="steamIn" placeholder="Steam profile link or SteamID64" autocomplete="off" spellcheck="false">
-            <button id="findBtn" type="button">Find</button>
-          </div>
-          <div class="hint" id="steamHint">The Steam account Bud logged in with. Open your profile on Steam, copy the link and paste it here.</div>
-          <div class="err" id="steamErr"></div>
-          <div class="who" id="who">
-            <img id="whoImg" alt="">
-            <div><b id="whoName">Steam account</b><small id="whoId"></small></div>
-            <button class="ghost" id="changeBtn" type="button">Change</button>
-          </div>
-        </div>
-
-        <div class="step">
-          <h3><span class="num">2</span> Pay</h3>
-          <div class="locked" id="payLocked">Find your Steam account first.</div>
-          <div id="paypal" hidden></div>
-          <div class="err" id="payErr"></div>
-        </div>
-        <p class="fine">Premium goes to the Steam account above. Payments are handled by PayPal; we never see your card.</p>
-      </div>
-
-      <div class="done" id="done">
-        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#3BA55D" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6"/></svg>
-        <h2>You're all set<span id="doneName"></span>!</h2>
-        <p id="doneText">Bud turns Premium on by itself within a couple of minutes. If Bud isn't running, it's on the next time you start it.</p>
-        <p class="fine">Haven't installed Bud yet? <a href="https://github.com/logan301/RustBot#setup-guide">Follow the setup guide</a>.</p>
-      </div>
-    </div>
-  </div>
-
-  <section id="compare">
-    <h2 class="title">Free vs Premium</h2>
-    <table>
-      <tr><th>Feature</th><th class="c">Free</th><th class="c">Premium</th></tr>
-      <tr><td><code>!pop</code>, <code>!time</code>, <code>!help</code></td><td class="c yes">✓</td><td class="c yes">✓</td></tr>
-      <tr><td>Updates and crash auto-restart</td><td class="c yes">✓</td><td class="c yes">✓</td></tr>
-      <tr><td>Raid alarm pings in Discord with up to 3 camera snapshots</td><td class="c"></td><td class="c yes">✓</td></tr>
-      <tr><td>Smart switches, alarms and storage monitors</td><td class="c"></td><td class="c yes">✓</td></tr>
-      <tr><td>Live Discord status panel with buttons</td><td class="c"></td><td class="c yes">✓</td></tr>
-      <tr><td><code>/camera</code> snapshots from CCTV, drones and turrets</td><td class="c"></td><td class="c yes">✓</td></tr>
-      <tr><td>TC upkeep, timers, map, AFK check</td><td class="c"></td><td class="c yes">✓</td></tr>
-      <tr><td>Team logins, logouts and deaths; night warning</td><td class="c"></td><td class="c yes">✓</td></tr>
-      <tr><td>Team chat ↔ Discord relay, bot-down DMs, multiple servers</td><td class="c"></td><td class="c yes">✓</td></tr>
-    </table>
-  </section>
-
-  <section id="faq">
-    <h2 class="title">Questions</h2>
-    <div class="faq">
-      <div><h3>How does Bud know I paid?</h3><p>When Bud starts (and every so often while it runs) it asks this site whether its Steam account has Premium. No key to copy, nothing to type.</p></div>
-      <div><h3>Which Steam account do I enter?</h3><p>The one Bud logged in with. If you click <b>Get Premium</b> inside Bud, it's filled in for you.</p></div>
-      <div><h3>Is it a subscription?</h3><p>No. You pay once and Premium is yours forever on that Steam account.</p></div>
-      <div><h3>New PC or reinstall?</h3><p>Log in to Bud with the same Steam account and Premium is there. Nothing to buy again.</p></div>
-      <div><h3>Is my Steam account safe?</h3><p>We only use your public Steam ID. Bud never asks for your Steam password, and payments go through PayPal.</p></div>
-      <div><h3>Entered the wrong Steam account?</h3><p><a href="https://github.com/logan301/RustBot/issues">Open an issue on GitHub</a> with your PayPal receipt and we'll move it.</p></div>
-    </div>
-    <div style="margin-top:36px">
-      <h3 style="margin-bottom:10px">Check if a Steam account has Premium</h3>
-      <div class="status"><input id="statusIn" placeholder="Steam profile link or SteamID64"><button id="statusBtn" type="button">Check</button></div>
-      <div id="statusOut"></div>
-    </div>
-  </section>
-
-  <footer>Bud is unofficial and not affiliated with or endorsed by Facepunch Studios. It only uses the official Rust+ companion API. Rust is a trademark of Facepunch Studios.</footer>
+  <footer>
+    <p>Bud is unofficial and isn't affiliated with or endorsed by Facepunch Studios. Rust is a trademark of Facepunch Studios.</p>
+    <p><a href="https://github.com/logan301/RustBot">Bud on GitHub</a></p>
+  </footer>
 </div>
 
 <script>
-const $ = (id) => document.getElementById(id);
-let steamId = "", cfg = null, paypalLoaded = null;
+// Team chat preview: real Bud replies, made-up server.
+const log = document.getElementById("log");
+const input = document.getElementById("cmd");
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const wait = (ms) => new Promise((r) => setTimeout(r, still ? 0 : ms));
+const OWNER = "Hollis";                      // Bud talks from the account it runs on
+const started = Date.now();
+const switches = { turrets: { name: "Turrets", on: false }, "base lights": { name: "Base lights", on: true } };
+let timers = 0, busy = false;
 
-function show(el, on = true, how = "block") { el.style.display = on ? how : "none"; }
-function err(el, msg) { el.textContent = msg || ""; show(el, !!msg); }
+function esc(s) { return s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function add(html, cls = "") {
+  const p = document.createElement("p");
+  if (cls) p.className = cls;
+  p.innerHTML = html;
+  log.appendChild(p);
+  while (log.children.length > 11) log.firstChild.remove();
+}
+const say = (who, text) => add(`<span class="t">[TEAM]</span> <b>${esc(who)}</b>: ${text}`);
+const bot = (text, cls) => add(`<span class="t">[TEAM]</span> <b>${OWNER}</b>: <span class="bot">[BOT]</span> ${text}`, cls);
 
-async function lookup(q) {
-  const r = await fetch("/api/steam?q=" + encodeURIComponent(q.trim()));
-  const d = await r.json();
-  if (!r.ok) throw new Error(d.error || "Couldn't find that Steam account.");
-  return d;
+function dur(s) {
+  s = Math.max(0, Math.round(s));
+  const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+  if (d) return `${d}d ${h}h`;
+  if (h) return m ? `${h}h ${m}m` : `${h}h`;
+  return m ? `${m}m` : `${s}s`;
+}
+function gameTime() {                         // starts at 19:36; an in-game hour takes about 2.5 real minutes
+  const t = (19.6 + (Date.now() - started) / 1000 / 150) % 24;
+  const day = t >= 7.5 && t < 20;
+  const next = day ? 20 : 7.5;
+  const left = ((next - t + 24) % 24) * 150;
+  const hh = String(Math.floor(t)).padStart(2, "0"), mm = String(Math.floor(t % 1 * 60)).padStart(2, "0");
+  return `${hh}:${mm} (${day ? "day" : "night"}) - ${day ? "night" : "day"} in ~${left >= 60 ? dur(left) : Math.round(left) + "s"}`;
 }
 
-async function findSteam(q, fromBud) {
-  err($("steamErr"));
-  if (!q.trim()) return err($("steamErr"), "Paste your Steam profile link first.");
-  $("findBtn").disabled = true;
-  try {
-    const d = await lookup(q);
-    steamId = d.steamId;
-    $("whoName").innerHTML = "";
-    $("whoName").textContent = d.name || "Steam account";
-    if (fromBud) $("whoName").insertAdjacentHTML("beforeend", '<span class="badge">filled in by Bud</span>');
-    $("whoId").textContent = d.steamId;
-    $("whoImg").src = d.avatar || "";
-    $("whoImg").style.display = d.avatar ? "block" : "none";
-    show($("findRow"), false); show($("steamHint"), false); show($("who"), true, "flex");
-    $("doneName").textContent = d.name ? ", " + d.name : "";
-    await showPay();
-  } catch (e) {
-    err($("steamErr"), e.message);
-  } finally {
-    $("findBtn").disabled = false;
+function reply(text) {
+  const [c, ...args] = text.slice(1).trim().split(/\s+/);
+  switch ((c || "").toLowerCase()) {
+    case "pop": return [`${138 + Math.floor(Math.random() * 8)}/200 players, 3 queued`];
+    case "time": return [gameTime()];
+    case "wipe": return ["Wiped 2d 1h ago"];
+    case "upkeep": return ["Main TC: 3d 5h", "Hilltop TC: 21h 10m"];
+    case "team": case "online": return ["Hollis (leader): online @ K12", "Pike: online @ K12", "wren: offline @ G7"];
+    case "afk": return ["Nobody is AFK."];
+    case "switches": return Object.values(switches).map((s, i) => `[${1201 + i}] ${s.name} (switch) ${s.on ? "ON" : "OFF"}`);
+    case "help": return ["Commands: !help !pop !time !wipe !team !afk !events !sw !switches !alarms !monitors !entities !sm !upkeep !leader !rename !servers !server !map !timer !timers /camera /alarm /update /status",
+                         "Type !help &lt;command&gt; for details."];
+    case "events": return ["19:02 Pike is now online", "18:47 wren died at G7", "18:30 ALARM: Main base triggered!"];
+    case "timer": {
+      const m = (args[0] || "").match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/);
+      const secs = m ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : 0;
+      if (!secs) return [`Can't read '${esc(args[0] || "")}'. Try 15m, 1h30m, 90s or 2:30.`];
+      return [`Timer #${++timers} '${esc(args.slice(1).join(" ") || "timer")}' set for ${dur(secs)}.`];
+    }
+    case "sw": case "switch": {
+      if (!args.length) return ["Usage: sw &lt;name&gt; [on|off]"];
+      const last = args[args.length - 1].toLowerCase();
+      const want = last === "on" || last === "off" ? last : null;
+      const q = (want ? args.slice(0, -1) : args).join(" ").toLowerCase();
+      const key = Object.keys(switches).find((k) => q && k.includes(q));
+      if (!key) return [`No switch named '${esc(q)}'`];
+      const s = switches[key];
+      s.on = want ? want === "on" : !s.on;
+      syncSwitchButton();
+      return [`${s.name} turned <span class="${s.on ? "on" : "off"}">${s.on ? "ON" : "OFF"}</span>`];
+    }
+    default: return ["Unknown command. Try !help"];
   }
 }
 
-function loadPayPal() {
-  if (!paypalLoaded) paypalLoaded = new Promise((ok, bad) => {
-    const s = document.createElement("script");
-    s.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(cfg.clientId)}&intent=capture&currency=USD`;
-    s.onload = ok; s.onerror = () => bad(new Error("PayPal didn't load. Turn off ad blockers for this page and reload."));
-    document.head.appendChild(s);
-  });
-  return paypalLoaded;
+function syncSwitchButton() {
+  const b = document.getElementById("swBtn");
+  const cmd = `!sw turrets ${switches.turrets.on ? "off" : "on"}`;
+  b.dataset.cmd = cmd; b.textContent = cmd;
 }
 
-async function showPay() {
-  err($("payErr"));
-  if (!cfg) return err($("payErr"), "Checkout isn't open yet. Please try again later.");
-  show($("payLocked"), false); $("paypal").hidden = false; $("paypal").innerHTML = "";
-  try {
-    await loadPayPal();
-    let problem = "";
-    paypal.Buttons({
-      style: { shape: "rect", color: "gold", layout: "vertical", label: "pay" },
-      createOrder: async () => {
-        err($("payErr")); problem = "";
-        const r = await fetch("/api/order", { method: "POST", headers: { "content-type": "application/json" },
-          body: JSON.stringify({ steam: steamId }) });
-        const d = await r.json().catch(() => ({}));
-        if (!r.ok || !d.id) { problem = d.error || "Checkout had a problem. Nothing was charged; please try again."; throw new Error(problem); }
-        return d.id;
-      },
-      onApprove: async (data) => {
-        $("paypal").hidden = true;
-        let d = {};
-        try {
-          const r = await fetch("/api/capture", { method: "POST", headers: { "content-type": "application/json" },
-            body: JSON.stringify({ orderId: data.orderID }) });
-          d = await r.json().catch(() => ({}));
-        } catch (e) { d = { ok: false, error: "Lost connection. If PayPal took the payment, Premium still turns on by itself." }; }
-        if (d.ok || d.status === "PENDING") {
-          if (d.status === "PENDING") $("doneText").textContent = "PayPal is still processing your payment. Bud turns Premium on by itself as soon as it goes through.";
-          show($("buy"), false); show($("done"), true);
-        } else {
-          $("paypal").hidden = false;
-          err($("payErr"), d.error || "PayPal didn't take the payment. Try again, or pick another card.");
-        }
-      },
-      onError: () => err($("payErr"), problem || "PayPal had a problem. Nothing was charged; please try again."),
-    }).render("#paypal");
-  } catch (e) { err($("payErr"), e.message); }
+async function send(text, who = "You") {
+  text = text.trim();
+  if (!text || busy) return;
+  busy = true;
+  say(who, esc(text));
+  if (text.startsWith("!")) {
+    await wait(420);
+    for (const line of reply(text)) { bot(line); await wait(140); }
+  } else {
+    await wait(300);
+    add("Bud only answers messages that start with !", "hint");
+  }
+  busy = false;
 }
 
-$("findBtn").onclick = () => findSteam($("steamIn").value);
-$("steamIn").onkeydown = (e) => { if (e.key === "Enter") findSteam($("steamIn").value); };
-$("changeBtn").onclick = () => {
-  steamId = ""; show($("who"), false); show($("findRow"), true, "flex"); show($("steamHint"), true);
-  $("paypal").hidden = true; show($("payLocked"), true); $("steamIn").focus();
-};
-$("statusBtn").onclick = async () => {
-  const out = $("statusOut"); out.textContent = "Checking…";
-  try {
-    const d = await lookup($("statusIn").value);
-    const r = await (await fetch("/api/check?steam=" + d.steamId)).json();
-    const who = d.name || d.steamId;
-    out.innerHTML = "";
-    out.textContent = r.active
-      ? `✅ ${who} has Bud Premium.`
-      : `${who} doesn't have Bud Premium.`;
-  } catch (e) { out.textContent = e.message; }
-};
+async function typeInto(text) {               // types into the chat box, then sends
+  if (still) return send(text, "Pike");
+  input.value = "";
+  for (const ch of text) { input.value += ch; await wait(70); }
+  await wait(250);
+  input.value = "";
+  await send(text, "Pike");
+}
 
-(async () => {
-  try {
-    const r = await fetch("/api/config");
-    if (r.ok) { cfg = await r.json(); if (cfg.price) $("price").textContent = String(cfg.price).replace(/\.00$/, ""); }
-  } catch (e) { cfg = null; }
-  const pre = new URLSearchParams(location.search).get("steam");
-  if (pre) { $("steamIn").value = pre; findSteam(pre, true); }
-})();
+async function raid() {
+  if (busy) return;
+  busy = true;
+  bot("<em>ALARM: Main base triggered!</em>", "alarm");
+  await wait(650);
+  add("Discord: pinged @Pike and @wren with 3 camera snapshots", "ping");
+  busy = false;
+}
+
+document.getElementById("say").addEventListener("submit", (e) => { e.preventDefault(); const v = input.value; input.value = ""; send(v); });
+document.querySelectorAll(".try button[data-cmd]").forEach((b) => b.addEventListener("click", () => send(b.dataset.cmd)));
+document.getElementById("raidBtn").addEventListener("click", raid);
+
+// what the chat looked like a moment ago, then one live exchange
+say("wren", "farming sulfur at G7, back in 10");
+bot("wren died at G7");
+say("wren", "rip, naked again");
+bot("Pike is now online");
+setTimeout(() => typeInto("!pop"), still ? 0 : 900);
 </script>
 </body>
 </html>
