@@ -39,7 +39,7 @@
   },
   "update": {
     "check": true,
-    "repo": "logan301/RustBot",
+    "repo": "logan301/Bud",
     "branch": "main"
   },
   "rustplus_auth_token": "(filled in by setup_pairing.py)"

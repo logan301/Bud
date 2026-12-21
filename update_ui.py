@@ -96,7 +96,7 @@ class UpdateView(discord.ui.View):
 
 def _repo(bot: "Bot") -> tuple[str, str]:
     u = bot.cfg["update"]
-    return u.get("repo") or "logan301/RustBot", u.get("branch") or "main"
+    return u.get("repo") or "logan301/Bud", u.get("branch") or "main"
 
 
 async def check_and_post(bot: "Bot", force: bool = False) -> dict | None:

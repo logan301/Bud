@@ -15,7 +15,7 @@ import urllib.request
 
 log = logging.getLogger("down")
 API = "https://discord.com/api/v10"
-UA = "DiscordBot (https://github.com/logan301/RustBot, 1.0)"
+UA = "DiscordBot (https://github.com/logan301/Bud, 1.0)"
 
 
 # ---------------------------------------------------------------- inside the bot (discord.py)

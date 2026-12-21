@@ -1,6 +1,6 @@
 """Update checker / installer for Bud.
 
-Checks the GitHub repo (config "update.repo", default logan301/RustBot) for a newer commit than the one
+Checks the GitHub repo (config "update.repo", default logan301/Bud) for a newer commit than the one
 installed. Installing:
   * git checkout  -> `git pull --ff-only`
   * ZIP install   -> download the new version's ZIP and copy its files over this folder, never touching your

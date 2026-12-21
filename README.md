@@ -86,7 +86,7 @@ Optional: run `launcher\build_launcher.ps1` to build a double-clickable **Start 
 ### Linux
 
 ```bash
-git clone https://github.com/logan301/RustBot.git && cd RustBot   # or download the ZIP
+git clone https://github.com/logan301/Bud.git && cd Bud   # or download the ZIP
 chmod +x rustbot.sh
 ./rustbot.sh install     # Python packages, Steam login and optional Discord
 ./rustbot.sh start       # runs in the background and restarts itself after a crash
