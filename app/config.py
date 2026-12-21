@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import threading
 from typing import Any
 
@@ -71,3 +72,18 @@ def save_config(cfg: dict[str, Any]) -> None:
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(cfg, f, indent=2)
         os.replace(tmp, PATH)
+
+
+# A Discord bot token is three parts with dots between them, e.g. MTIz...ABC.Gx1y2z.abc...xyz
+_TOKEN_RE = re.compile(r"[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{4,}\.[A-Za-z0-9_-]{20,}")
+
+
+def clean_discord_token(raw: object) -> str:
+    """The token without spaces, line breaks, invisible characters (like a Ctrl+V that didn't paste) or a
+    leading \"Bot \"."""
+    t = "".join(ch for ch in str(raw or "") if ch.isprintable() and not ch.isspace())
+    return t[3:] if t.lower().startswith("bot") and _TOKEN_RE.fullmatch(t[3:]) else t
+
+
+def discord_token_ok(token: str) -> bool:
+    return bool(_TOKEN_RE.fullmatch(token))

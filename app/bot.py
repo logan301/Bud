@@ -15,7 +15,7 @@ import old_layout  # noqa: F401  first: moves settings from older installs into 
 import fcm
 import helpers as H
 import premium as P
-from config import load_config, save_config
+from config import clean_discord_token, discord_token_ok, load_config, save_config
 from rustplus_client import RustPlusClient, RustPlusError, token_expiry
 from rustplus_proto import rustplus_pb2 as pb
 
@@ -1038,8 +1038,14 @@ class Bot:
     # ------------------------------------------------------------------ discord
     async def start_discord(self) -> None:
         dc = self.cfg["discord"]
+        token = clean_discord_token(dc.get("token"))
         if not dc.get("token") or not dc.get("channel_id"):
-            log.info("Discord not configured (set discord.token and discord.channel_id in config.json)")
+            log.info("Discord not configured (set discord.token and discord.channel_id in app\\config.json)")
+            return
+        if not discord_token_ok(token):
+            log.error("The Discord bot token in app\\config.json isn't a real token (it should look like "
+                      "XXXX.XXXX.XXXX), so Discord is off. Copy it again (Developer Portal -> Bot -> Reset Token) "
+                      "and run set_discord.py in the app folder (Windows: .venv\\Scripts\\python set_discord.py).")
             return
         import discord
 
@@ -1277,7 +1283,19 @@ class Bot:
             if self.is_premium:      # Discord -> team chat relay
                 await self.say(f"{message.author.display_name}: {content}")
 
-        asyncio.create_task(client.start(dc["token"]))
+        self._discord_task = asyncio.create_task(self._run_discord(client, token))
+
+    async def _run_discord(self, client, token: str) -> None:
+        import discord
+        try:
+            await client.start(token)
+        except discord.LoginFailure:
+            log.error("Discord turned down the bot token in app\\config.json (it was reset or copied wrong), so "
+                      "Discord is off. Get a new one (Developer Portal -> Bot -> Reset Token) and run set_discord.py.")
+        except discord.PrivilegedIntentsRequired:
+            log.error("Discord is off: turn on Message Content Intent (Developer Portal -> Bot), then restart the bot.")
+        except Exception as e:  # noqa: BLE001
+            log.error("Discord stopped: %s", e)
 
     # ------------------------------------------------------------------ main
     async def run(self) -> None:
